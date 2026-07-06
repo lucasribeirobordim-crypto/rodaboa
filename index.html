@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RodaBoa — Sua frota em dia, seus custos sob controle</title>
+<meta name="description" content="Controle abastecimentos, manutenções, IPVA, multas, condutores e custo por km da sua frota. Simples, completo e com avisos automáticos.">
+<style>
+  :root{
+    --verde:#16a34a; --verde-esc:#15803d; --azul:#0ea5e9; --ink:#0f172a;
+    --cinza:#64748b; --fundo:#f8fafc; --branco:#fff; --borda:#e2e8f0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--branco); line-height:1.6;}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 20px;}
+  header{position:sticky; top:0; background:rgba(255,255,255,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--borda); z-index:50;}
+  header .wrap{display:flex; align-items:center; gap:14px; padding:14px 20px;}
+  .logo{font-size:1.35rem; font-weight:800; color:var(--ink);}
+  .logo span{color:var(--verde);}
+  header nav{margin-left:auto; display:flex; gap:18px; align-items:center;}
+  header nav a{color:var(--cinza); text-decoration:none; font-size:.95rem;}
+  header nav a:hover{color:var(--ink);}
+  .btn{display:inline-block; background:var(--verde); color:#fff; padding:12px 26px; border-radius:10px; text-decoration:none; font-weight:700; border:none; cursor:pointer; font-size:1rem;}
+  .btn:hover{background:var(--verde-esc);}
+  .btn.ghost{background:transparent; color:var(--verde); border:2px solid var(--verde); padding:10px 24px;}
+  .btn.ghost:hover{background:#f0fdf4;}
+  .hero{background:linear-gradient(160deg,#f0fdf4 0%, #e0f2fe 100%); padding:72px 0 64px; text-align:center;}
+  .hero h1{font-size:2.6rem; line-height:1.2; max-width:760px; margin:0 auto 18px;}
+  .hero h1 em{font-style:normal; color:var(--verde);}
+  .hero p{font-size:1.2rem; color:var(--cinza); max-width:640px; margin:0 auto 30px;}
+  .hero .ctas{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .selo{display:inline-block; background:#dcfce7; color:var(--verde-esc); padding:5px 14px; border-radius:20px; font-size:.85rem; font-weight:700; margin-bottom:18px;}
+  section{padding:64px 0;}
+  section.alt{background:var(--fundo);}
+  h2.titulo{font-size:1.9rem; text-align:center; margin-bottom:10px;}
+  p.sub{text-align:center; color:var(--cinza); max-width:620px; margin:0 auto 42px; font-size:1.05rem;}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px;}
+  .card{background:var(--branco); border:1px solid var(--borda); border-radius:14px; padding:26px; box-shadow:0 1px 3px rgba(15,23,42,.06);}
+  .card .ico{font-size:2rem; margin-bottom:10px;}
+  .card h3{font-size:1.1rem; margin-bottom:8px;}
+  .card p{color:var(--cinza); font-size:.95rem;}
+  .dor{border-left:4px solid #ef4444;}
+  .passos{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; counter-reset:passo;}
+  .passo{text-align:center; padding:10px;}
+  .passo .num{width:52px; height:52px; border-radius:50%; background:var(--verde); color:#fff; font-size:1.4rem; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;}
+  .preco-box{max-width:420px; margin:0 auto; background:var(--branco); border:2px solid var(--verde); border-radius:18px; padding:36px; text-align:center; box-shadow:0 10px 30px rgba(22,163,74,.12);}
+  .preco-box .valor{font-size:3rem; font-weight:800; color:var(--verde);}
+  .preco-box .valor small{font-size:1.1rem; color:var(--cinza); font-weight:400;}
+  .preco-box ul{list-style:none; text-align:left; margin:22px 0; color:var(--ink);}
+  .preco-box ul li{padding:7px 0; border-bottom:1px solid var(--borda); font-size:.95rem;}
+  .preco-box ul li::before{content:'✔ '; color:var(--verde); font-weight:700;}
+  .riscado{color:var(--cinza); text-decoration:line-through; font-size:1.1rem;}
+  .faq details{background:var(--branco); border:1px solid var(--borda); border-radius:10px; padding:16px 20px; margin-bottom:12px; max-width:760px; margin-left:auto; margin-right:auto;}
+  .faq summary{font-weight:700; cursor:pointer;}
+  .faq p{color:var(--cinza); margin-top:10px; font-size:.95rem;}
+  footer{background:var(--ink); color:#94a3b8; padding:36px 0; text-align:center; font-size:.9rem;}
+  footer .logo{color:#fff; margin-bottom:8px;}
+  .zap-flutuante{position:fixed; bottom:22px; right:22px; background:#25d366; color:#fff; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.9rem; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:99;}
+  @media(max-width:640px){
+    .hero h1{font-size:1.8rem;}
+    header nav a:not(.btn){display:none;}
+    section{padding:44px 0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">🛞 Roda<span>Boa</span></div>
+    <nav>
+      <a href="#recursos">Recursos</a>
+      <a href="#preco">Preço</a>
+      <a href="#faq">Dúvidas</a>
+      <a class="btn ghost" href="demo.html" target="_blank">Ver demonstração</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="selo">Para frotas de 1 a 30 veículos</div>
+    <h1>Sua frota em dia, seus custos <em>sob controle</em>.</h1>
+    <p>Chega de planilha bagunçada e manutenção esquecida. O RodaBoa avisa quando trocar o óleo, pagar o IPVA e renovar a CNH — e mostra exatamente <strong>quanto custa cada km rodado</strong>.</p>
+    <div class="ctas">
+      <a class="btn" href="#" data-zap>💬 Falar com a gente no WhatsApp</a>
+      <a class="btn ghost" href="demo.html" target="_blank">🎬 Testar a demonstração grátis</a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2 class="titulo">Você se identifica com alguma dessas dores?</h2>
+    <p class="sub">São os 3 problemas que mais custam dinheiro para quem tem veículos, segundo gestores de frota:</p>
+    <div class="cards">
+      <div class="card dor">
+        <div class="ico">⛽</div>
+        <h3>"Não sei para onde vai o dinheiro do combustível"</h3>
+        <p>Sem registro, não há como ver desperdício, comparar consumo entre carros ou notar quando algo está errado no motor.</p>
+      </div>
+      <div class="card dor">
+        <div class="ico">🔧</div>
+        <h3>"Só lembro da manutenção quando o carro quebra"</h3>
+        <p>Manutenção corretiva custa até 3x mais que a preventiva — sem contar o veículo parado e o serviço perdido.</p>
+      </div>
+      <div class="card dor">
+        <div class="ico">📄</div>
+        <h3>"IPVA, licenciamento, multa, CNH... sempre estoura um prazo"</h3>
+        <p>Cada esquecimento vira multa, juros ou um carro impedido de rodar bem na hora que você mais precisa dele.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="recursos">
+  <div class="wrap">
+    <h2 class="titulo">Tudo que sua frota precisa, num só lugar</h2>
+    <p class="sub">Simples de usar no celular e no computador — sem instalação complicada, sem mensalidade de rastreador.</p>
+    <div class="cards">
+      <div class="card"><div class="ico">🔔</div><h3>Avisos automáticos</h3><p>Troca de óleo, pneus, fluidos e filtros por km ou por prazo — o que vencer primeiro dispara o alerta.</p></div>
+      <div class="card"><div class="ico">⛽</div><h3>Consumo e abastecimentos</h3><p>Consumo médio (km/l), custo por km e evolução mês a mês de cada veículo, em gráficos.</p></div>
+      <div class="card"><div class="ico">🧾</div><h3>IPVA e licenciamento</h3><p>Prazos calculados automaticamente pelo final da placa, com o calendário oficial de SP.</p></div>
+      <div class="card"><div class="ico">🚨</div><h3>Multas e rodízio</h3><p>Registro de multas com aviso de vencimento, vínculo com o condutor e alerta de rodízio no dia.</p></div>
+      <div class="card"><div class="ico">👤</div><h3>Condutores e CNH</h3><p>Aviso 30 dias antes da CNH vencer e pontuação de cada motorista nos últimos 12 meses.</p></div>
+      <div class="card"><div class="ico">✅</div><h3>Checklist de vistoria</h3><p>Inspeção rápida com 13 itens — problemas ficam em destaque até serem resolvidos.</p></div>
+      <div class="card"><div class="ico">📈</div><h3>Relatórios e custo por km</h3><p>Custo total por veículo (combustível + manutenção + seguro + multas), exportação para Excel e PDF.</p></div>
+      <div class="card"><div class="ico">🏢</div><h3>Visão de frota</h3><p>Todos os veículos numa tela: pendências, gastos do mês e quem está no rodízio hoje.</p></div>
+      <div class="card"><div class="ico">💾</div><h3>Seus dados são seus</h3><p>Funciona offline, sem cadastro e sem mandar seus dados para ninguém. Backup em 1 clique.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="titulo">Como funciona</h2>
+    <p class="sub">Em menos de 15 minutos sua frota está cadastrada e monitorada.</p>
+    <div class="passos">
+      <div class="passo"><div class="num">1</div><h3>Receba e abra</h3><p>Você recebe o RodaBoa e abre no navegador do celular ou do computador. Sem instalação.</p></div>
+      <div class="passo"><div class="num">2</div><h3>Cadastre os veículos</h3><p>Placa e km atual — o plano de manutenção com 14 itens já vem pronto, e os prazos de IPVA e licenciamento são calculados sozinhos.</p></div>
+      <div class="passo"><div class="num">3</div><h3>Deixe o RodaBoa avisar</h3><p>Registre abastecimentos no dia a dia e receba os alertas de tudo que estiver vencendo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="preco">
+  <div class="wrap">
+    <h2 class="titulo">Investimento</h2>
+    <p class="sub">Menos que o valor de meia multa por avanço de sinal — e sem mensalidade.</p>
+    <div class="preco-box">
+      <div class="selo">🚀 Oferta de lançamento</div>
+      <div><span class="riscado">R$ 297</span></div>
+      <div class="valor">R$ 197 <small>pagamento único</small></div>
+      <ul>
+        <li>Licença vitalícia para sua empresa</li>
+        <li>Veículos e condutores ilimitados</li>
+        <li>Configuração assistida por WhatsApp (1h)</li>
+        <li>Suporte por 90 dias</li>
+        <li>Garantia de 7 dias — não gostou, devolvemos</li>
+      </ul>
+      <a class="btn" href="#" data-zap style="width:100%">Quero o RodaBoa →</a>
+      <p style="margin-top:14px; font-size:.85rem; color:var(--cinza)">Pagamento via Pix. Versão em nuvem com acesso multiusuário: em breve.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap faq">
+    <h2 class="titulo">Perguntas frequentes</h2>
+    <p class="sub"></p>
+    <details>
+      <summary>Funciona no celular?</summary>
+      <p>Sim. Abra no navegador do celular e use "Adicionar à tela inicial" — vira um ícone como qualquer aplicativo. Funciona também no computador.</p>
+    </details>
+    <details>
+      <summary>Preciso de internet?</summary>
+      <p>Não. O RodaBoa funciona 100% offline. Os dados ficam gravados no seu aparelho e você pode exportar backup sempre que quiser.</p>
+    </details>
+    <details>
+      <summary>Meus dados ficam seguros?</summary>
+      <p>Os dados não saem do seu aparelho — não há cadastro, não há envio para servidores. Recomendamos exportar o backup (1 clique) periodicamente.</p>
+    </details>
+    <details>
+      <summary>Serve para quantos veículos?</summary>
+      <p>Não há limite. Foi pensado para frotas de 1 a 30 veículos — do motorista autônomo à transportadora pequena, oficinas, construtoras e locadoras.</p>
+    </details>
+    <details>
+      <summary>O app puxa as multas automaticamente pela placa?</summary>
+      <p>Os órgãos públicos não oferecem consulta automática gratuita (exigem Renavam + login gov.br). O RodaBoa deixa os links oficiais prontos com a placa e o Renavam de cada veículo para copiar — você consulta em 2 cliques e registra a multa, e o app avisa do vencimento (pagando no prazo há até 40% de desconto pelo SNE).</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">🛞 RodaBoa</div>
+    <p>Gestão de frotas e veículos — simples como deve ser.</p>
+    <p style="margin-top:6px">contato via <a href="#" data-zap style="color:#25d366">WhatsApp</a></p>
+  </div>
+</footer>
+
+<a class="zap-flutuante" href="#" data-zap title="Falar no WhatsApp">💬</a>
+
+<script>
+  // ⚙️ CONFIGURE AQUI: coloque seu número com DDI+DDD, só dígitos. Ex.: 5511987654321
+  const WHATSAPP = '5511999999999';
+  const MSG = 'Olá! Vi o site do RodaBoa e quero saber mais para minha frota.';
+  document.querySelectorAll('[data-zap]').forEach(a=>{
+    a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(MSG);
+    a.target = '_blank';
+  });
+</script>
+</body>
+</html>

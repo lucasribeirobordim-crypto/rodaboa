@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RodaBoa — Demonstração</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --border:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent2:#0ea5e9;
+    --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+    --radius:12px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh;}
+  header{background:linear-gradient(135deg,#0c4a6e,#075985); padding:14px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; position:sticky; top:0; z-index:50; box-shadow:0 2px 10px rgba(0,0,0,.4);}
+  header h1{font-size:1.25rem; display:flex; align-items:center; gap:8px;}
+  header .veh-select{margin-left:auto; display:flex; align-items:center; gap:8px;}
+  select,input,textarea,button{font:inherit; color:var(--text);}
+  select,input,textarea{background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:8px 10px; width:100%;}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:-1px;}
+  header select{width:auto; max-width:220px;}
+  nav{display:flex; gap:4px; background:var(--card); padding:6px; overflow-x:auto; position:sticky; top:58px; z-index:40; border-bottom:1px solid var(--border);}
+  nav button{background:none; border:none; color:var(--muted); padding:9px 14px; border-radius:8px; cursor:pointer; white-space:nowrap; font-size:.92rem;}
+  nav button.active{background:var(--accent2); color:#fff; font-weight:600;}
+  nav button .badge{background:var(--danger); color:#fff; border-radius:10px; padding:1px 7px; font-size:.72rem; margin-left:4px;}
+  main{max-width:1000px; margin:0 auto; padding:16px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:14px;}
+  .card h2{font-size:1.05rem; margin-bottom:12px; color:var(--accent); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .card h2 .spacer{margin-left:auto;}
+  .grid{display:grid; gap:12px;}
+  .grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+  .stat{background:var(--card2); border-radius:10px; padding:14px; text-align:center;}
+  .stat .val{font-size:1.45rem; font-weight:700; color:var(--accent);}
+  .stat .lbl{font-size:.8rem; color:var(--muted); margin-top:4px;}
+  .btn{background:var(--accent2); color:#fff; border:none; border-radius:8px; padding:9px 16px; cursor:pointer; font-weight:600;}
+  .btn:hover{filter:brightness(1.15);}
+  .btn.sec{background:var(--card2); border:1px solid var(--border); color:var(--text); font-weight:400;}
+  .btn.danger{background:var(--danger);}
+  .btn.sm{padding:5px 10px; font-size:.82rem;}
+  .field{margin-bottom:10px;}
+  .field label{display:block; font-size:.82rem; color:var(--muted); margin-bottom:4px;}
+  .row{display:flex; gap:10px; flex-wrap:wrap;}
+  .row > .field{flex:1; min-width:130px;}
+  table{width:100%; border-collapse:collapse; font-size:.88rem;}
+  th{text-align:left; color:var(--muted); font-weight:600; padding:8px 6px; border-bottom:2px solid var(--border); font-size:.78rem; text-transform:uppercase;}
+  td{padding:9px 6px; border-bottom:1px solid var(--border); vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .tag{display:inline-block; padding:3px 10px; border-radius:20px; font-size:.75rem; font-weight:600;}
+  .tag.ok{background:rgba(34,197,94,.15); color:var(--ok);}
+  .tag.warn{background:rgba(245,158,11,.18); color:var(--warn);}
+  .tag.danger{background:rgba(239,68,68,.18); color:var(--danger);}
+  .alert-banner{border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; display:flex; gap:10px; align-items:flex-start;}
+  .alert-banner.danger{background:rgba(239,68,68,.12); border:1px solid var(--danger);}
+  .alert-banner.warn{background:rgba(245,158,11,.12); border:1px solid var(--warn);}
+  .alert-banner ul{margin-left:18px; margin-top:4px;}
+  .empty{text-align:center; color:var(--muted); padding:30px 10px;}
+  .empty .big{font-size:2.2rem; margin-bottom:8px;}
+  dialog{background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:var(--radius); padding:20px; max-width:480px; width:92%; margin:auto;}
+  dialog::backdrop{background:rgba(0,0,0,.6);}
+  dialog h3{margin-bottom:14px; color:var(--accent);}
+  .dialog-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:14px;}
+  canvas{width:100%; max-width:100%;}
+  .muted{color:var(--muted); font-size:.83rem;}
+  .actions-cell{white-space:nowrap; text-align:right;}
+  .icon-btn{background:none; border:none; cursor:pointer; font-size:1rem; padding:3px 5px; opacity:.75;}
+  .icon-btn:hover{opacity:1;}
+  .table-wrap{overflow-x:auto;}
+  @media(max-width:600px){
+    header h1{font-size:1.05rem;}
+    main{padding:10px;}
+    .stat .val{font-size:1.15rem;}
+    td,th{padding:7px 4px;}
+  }
+  @media print{
+    header, nav, .btn, .icon-btn, .no-print{display:none !important;}
+    body{background:#fff; color:#000;}
+    .card{background:#fff; border:1px solid #999; break-inside:avoid;}
+    .card h2{color:#000;}
+    .stat{background:#f2f2f2;}
+    .stat .val{color:#000;}
+    th{color:#333;}
+    .muted{color:#555;}
+    .tag.ok{color:#166534;} .tag.warn{color:#92400e;} .tag.danger{color:#991b1b;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛞 RodaBoa</h1>
+  <div class="veh-select">
+    <select id="vehSelector" onchange="switchVehicle(this.value)"></select>
+  </div>
+</header>
+
+<nav id="nav">
+  <button data-tab="frota" onclick="showTab('frota')">🏢 Frota</button>
+  <button data-tab="painel" class="active" onclick="showTab('painel')">📊 Painel</button>
+  <button data-tab="abastecimento" onclick="showTab('abastecimento')">⛽ Abastecimentos</button>
+  <button data-tab="manutencao" onclick="showTab('manutencao')">🔧 Manutenções <span class="badge" id="badgeManut" style="display:none"></span></button>
+  <button data-tab="documentos" onclick="showTab('documentos')">📄 Documentos <span class="badge" id="badgeDocs" style="display:none"></span></button>
+  <button data-tab="despesas" onclick="showTab('despesas')">💸 Despesas</button>
+  <button data-tab="checklist" onclick="showTab('checklist')">✅ Checklist</button>
+  <button data-tab="condutores" onclick="showTab('condutores')">👤 Condutores <span class="badge" id="badgeCond" style="display:none"></span></button>
+  <button data-tab="relatorios" onclick="showTab('relatorios')">📈 Relatórios</button>
+  <button data-tab="historico" onclick="showTab('historico')">📋 Histórico</button>
+  <button data-tab="veiculos" onclick="showTab('veiculos')">🚙 Veículos</button>
+  <button data-tab="ajustes" onclick="showTab('ajustes')">⚙️ Ajustes</button>
+</nav>
+
+<div class="no-print" style="background:linear-gradient(90deg,#16a34a,#0ea5e9);color:#fff;text-align:center;padding:8px 14px;font-size:.9rem;font-weight:600">🎬 VERSÃO DEMONSTRAÇÃO — dados fictícios · <a href="./" style="color:#fff;text-decoration:underline">Quero o RodaBoa para minha frota</a></div>
+
+<main id="main"></main>
+
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+/* ============ ESTADO E PERSISTÊNCIA ============ */
+const STORE_KEY = 'rodaboa_demo_v1';
+let DB = load();
+let currentTab = 'painel';
+
+function defaultDB(){
+  return {
+    vehicles: [],        // {id, nome, placa, renavam, marcaModelo, ano, kmAtual, kmData}
+    fuel: [],            // {id, vehId, data, km, litros, valorTotal, combustivel, tanqueCheio}
+    maint: [],           // {id, vehId, nome, intervaloKm, intervaloMeses, ultimaKm, ultimaData}
+    history: [],         // {id, vehId, nome, data, km, custo, notas}
+    multas: [],          // {id, vehId, data, descricao, valor, pontos, vencimento, status, notas, condutorId}
+    docState: {},        // {vehId: {'ipva-2026':{modo,valor,pagos[]}, 'lic-2026':{pago,valor}}}
+    drivers: [],         // {id, nome, cnh, categoria, validade, telefone, notas}
+    expenses: [],        // {id, vehId, data, categoria, descricao, valor}
+    vistorias: [],       // {id, vehId, data, km, condutorId, itens:[{nome,ok}], notas}
+    lembretes: [],       // {id, vehId, titulo, data, notas, feito}
+    settings: { currentVehId:null, avisoKm:500, avisoDias:15, notif:false }
+  };
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const d = JSON.parse(raw); return Object.assign(defaultDB(), d); }
+  }catch(e){ console.error(e); }
+  return defaultDB();
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ============ HELPERS ============ */
+const fmtBRL = v => (v==null||isNaN(v)) ? '—' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtNum = (v,d=1) => (v==null||isNaN(v)) ? '—' : v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtKm  = v => (v==null||isNaN(v)) ? '—' : Math.round(v).toLocaleString('pt-BR')+' km';
+function fmtDate(iso){ if(!iso) return '—'; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addMonths(iso, months){
+  const [y,m,d]=iso.split('-').map(Number);
+  const dt = new Date(y, m-1+months, d);
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+}
+function daysBetween(isoA, isoB){
+  return Math.round((new Date(isoB) - new Date(isoA)) / 86400000);
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function curVeh(){ return DB.vehicles.find(v=>v.id===DB.settings.currentVehId) || null; }
+function vehFuel(id){ return DB.fuel.filter(f=>f.vehId===id).sort((a,b)=> a.km-b.km || a.data.localeCompare(b.data)); }
+function vehMaint(id){ return DB.maint.filter(m=>m.vehId===id); }
+function vehHistory(id){ return DB.history.filter(h=>h.vehId===id).sort((a,b)=> b.data.localeCompare(a.data)); }
+
+/* ============ PLANO DE MANUTENÇÃO PADRÃO ============ */
+const DEFAULT_PLAN = [
+  {nome:'Troca de óleo do motor',            intervaloKm:10000, intervaloMeses:12},
+  {nome:'Filtro de óleo',                    intervaloKm:10000, intervaloMeses:12},
+  {nome:'Filtro de ar do motor',             intervaloKm:20000, intervaloMeses:24},
+  {nome:'Filtro de combustível',             intervaloKm:20000, intervaloMeses:24},
+  {nome:'Filtro de cabine (ar-condicionado)',intervaloKm:10000, intervaloMeses:12},
+  {nome:'Rodízio de pneus',                  intervaloKm:10000, intervaloMeses:null},
+  {nome:'Troca de pneus',                    intervaloKm:50000, intervaloMeses:60},
+  {nome:'Alinhamento e balanceamento',       intervaloKm:10000, intervaloMeses:12},
+  {nome:'Fluido de freio',                   intervaloKm:20000, intervaloMeses:24},
+  {nome:'Líquido de arrefecimento',          intervaloKm:30000, intervaloMeses:24},
+  {nome:'Velas de ignição',                  intervaloKm:30000, intervaloMeses:null},
+  {nome:'Correia dentada',                   intervaloKm:60000, intervaloMeses:60},
+  {nome:'Bateria (verificação/troca)',       intervaloKm:null,  intervaloMeses:36},
+  {nome:'Palhetas do limpador de para-brisa',intervaloKm:null,  intervaloMeses:12},
+];
+
+/* ============ CÁLCULOS ============ */
+// Consumo médio entre tanques cheios consecutivos
+function consumoStats(vehId){
+  const logs = vehFuel(vehId);
+  const pontos = []; // {data, km, consumo}
+  let lastFullKm = null, litros = 0;
+  for(const f of logs){
+    if(lastFullKm !== null) litros += f.litros;
+    if(f.tanqueCheio){
+      if(lastFullKm !== null && litros > 0){
+        const dist = f.km - lastFullKm;
+        if(dist > 0) pontos.push({data:f.data, km:f.km, consumo: dist/litros});
+      }
+      lastFullKm = f.km; litros = 0;
+    }
+  }
+  const media = pontos.length ? pontos.reduce((s,p)=>s+p.consumo,0)/pontos.length : null;
+  return {pontos, media};
+}
+
+// Média de rodagem (km/mês) a partir de todos os registros datados de km
+function rodagemMensal(vehId){
+  const pts = [];
+  for(const f of vehFuel(vehId)) pts.push({data:f.data, km:f.km});
+  for(const h of DB.history.filter(h=>h.vehId===vehId && h.km)) pts.push({data:h.data, km:h.km});
+  const v = DB.vehicles.find(x=>x.id===vehId);
+  if(v && v.kmAtual && v.kmData) pts.push({data:v.kmData, km:v.kmAtual});
+  if(pts.length < 2) return null;
+  pts.sort((a,b)=>a.data.localeCompare(b.data));
+  const first = pts[0], last = pts[pts.length-1];
+  const dias = daysBetween(first.data, last.data);
+  const kmDelta = last.km - first.km;
+  if(dias < 7 || kmDelta <= 0) return null;
+  return kmDelta / dias * 30.44;
+}
+
+// Situação de um item de manutenção
+function maintStatus(m){
+  const v = DB.vehicles.find(x=>x.id===m.vehId);
+  const kmAtual = v ? v.kmAtual : null;
+  const hoje = todayISO();
+  const s = { proximaKm:null, proximaData:null, kmRest:null, diasRest:null, status:'ok', dataEstimada:null };
+
+  if(m.intervaloKm && m.ultimaKm != null){
+    s.proximaKm = m.ultimaKm + m.intervaloKm;
+    if(kmAtual != null) s.kmRest = s.proximaKm - kmAtual;
+  }
+  if(m.intervaloMeses && m.ultimaData){
+    s.proximaData = addMonths(m.ultimaData, m.intervaloMeses);
+    s.diasRest = daysBetween(hoje, s.proximaData);
+  }
+  // data estimada para atingir a km, com base na rodagem média
+  if(s.kmRest != null && s.kmRest > 0){
+    const rod = rodagemMensal(m.vehId);
+    if(rod){
+      const dias = Math.round(s.kmRest / (rod/30.44));
+      const dt = new Date(); dt.setDate(dt.getDate()+dias);
+      s.dataEstimada = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    }
+  }
+  const {avisoKm, avisoDias} = DB.settings;
+  const kmVencida  = s.kmRest  != null && s.kmRest  <= 0;
+  const diaVencida = s.diasRest!= null && s.diasRest<= 0;
+  const kmProx  = s.kmRest  != null && s.kmRest  > 0 && s.kmRest  <= avisoKm;
+  const diaProx = s.diasRest!= null && s.diasRest> 0 && s.diasRest<= avisoDias;
+  if(kmVencida || diaVencida) s.status = 'vencida';
+  else if(kmProx || diaProx)  s.status = 'proxima';
+  return s;
+}
+
+function alertas(vehId){
+  const out = {vencidas:[], proximas:[]};
+  for(const m of vehMaint(vehId)){
+    const s = maintStatus(m);
+    if(s.status==='vencida') out.vencidas.push({m,s});
+    else if(s.status==='proxima') out.proximas.push({m,s});
+  }
+  return out;
+}
+
+/* ============ DOCUMENTOS: IPVA / LICENCIAMENTO / MULTAS (calendário SP) ============ */
+// Calendário oficial do Estado de SP (Sefaz-SP / Detran-SP), padrão confirmado para 2026.
+// IPVA: dia fixo por final de placa (cota única com desconto em jan; parcelas jan-mai).
+// Licenciamento: último dia do mês definido pelo final da placa.
+const CAL_SP = {
+  ipvaDia: {'1':12,'2':13,'3':14,'4':15,'5':16,'6':19,'7':20,'8':21,'9':22,'0':23},
+  licMes:  {'1':7,'2':7,'3':8,'4':8,'5':9,'6':9,'7':10,'8':10,'9':11,'0':12},
+  licTaxa: 174.08
+};
+function placaFinal(v){ const m=(v.placa||'').match(/(\d)\s*$/); return m? m[1] : null; }
+function ultimoDiaMes(ano,mes){ return new Date(ano,mes,0).getDate(); }
+function isoDate(a,m,d){ return a+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+
+/* ---- Rodízio municipal (SP capital: seg 1-2, ter 3-4, qua 5-6, qui 7-8, sex 9-0; 7h-10h e 17h-20h no centro expandido) ---- */
+const RODIZIO_SP = {'1':1,'2':1,'3':2,'4':2,'5':3,'6':3,'7':4,'8':4,'9':5,'0':5};
+const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const DIAS_CURTOS = ['dom','seg','ter','qua','qui','sex','sáb'];
+function rodizioDia(v){
+  const cfg = (v.rodizio===undefined || v.rodizio===null) ? 'sp' : v.rodizio;
+  if(cfg==='nenhum') return null;
+  if(cfg==='sp'){ const f = placaFinal(v); return f!=null ? RODIZIO_SP[f] : null; }
+  const n = Number(cfg);
+  return (n>=1 && n<=5) ? n : null;
+}
+function rodizioHoje(v){
+  const d = rodizioDia(v);
+  return d!=null && new Date().getDay()===d;
+}
+function bannerRodizio(v){
+  if(!rodizioHoje(v)) return '';
+  return `<div class="alert-banner danger"><span style="font-size:1.3rem">🚫</span><div>
+    <strong>HOJE (${DIAS_SEMANA[new Date().getDay()]}) é dia de rodízio deste veículo!</strong>
+    <p class="muted" style="margin-top:4px">Restrição das 7h às 10h e das 17h às 20h no centro expandido de São Paulo (Minianel Viário). Multa: R$ 130,16 + 4 pontos na CNH.</p>
+  </div></div>`;
+}
+
+function ipvaState(vehId, ano){
+  if(!DB.docState[vehId]) DB.docState[vehId]={};
+  const k='ipva-'+ano;
+  if(!DB.docState[vehId][k]) DB.docState[vehId][k]={modo:'cota', valor:null, pagos:[]};
+  return DB.docState[vehId][k];
+}
+function licState(vehId, ano){
+  if(!DB.docState[vehId]) DB.docState[vehId]={};
+  const k='lic-'+ano;
+  if(!DB.docState[vehId][k]) DB.docState[vehId][k]={pago:false, valor:CAL_SP.licTaxa};
+  return DB.docState[vehId][k];
+}
+function ipvaParcelas(v, ano){
+  const f = placaFinal(v); if(f==null) return [];
+  const dia = CAL_SP.ipvaDia[f];
+  const st = ipvaState(v.id, ano);
+  if(st.modo==='cota') return [{label:'Cota única (3% de desconto)', venc: isoDate(ano,1,dia)}];
+  return [1,2,3,4,5].map(m=>({label:m+'ª parcela', venc: isoDate(ano,m,dia)}));
+}
+// Alertas de documentos e multas. Vencimentos com mais de 60 dias de atraso e nunca
+// marcados como pagos deixam de gerar alerta (assume-se pago e não registrado).
+function docAlertas(vehId){
+  const out = {vencidas:[], proximas:[]};
+  const v = DB.vehicles.find(x=>x.id===vehId); if(!v) return out;
+  const hoje = todayISO();
+  const ano = new Date().getFullYear();
+  const push = (nome, venc) => {
+    const dias = daysBetween(hoje, venc);
+    if(dias <= 0 && dias >= -60) out.vencidas.push({nome, venc, dias});
+    else if(dias > 0 && dias <= DB.settings.avisoDias) out.proximas.push({nome, venc, dias});
+  };
+  const f = placaFinal(v);
+  if(f != null){
+    const stI = ipvaState(vehId, ano);
+    ipvaParcelas(v, ano).forEach((p,i)=>{ if(!stI.pagos[i]) push('IPVA '+ano+' — '+p.label, p.venc); });
+    const stL = licState(vehId, ano);
+    if(!stL.pago){
+      const mes = CAL_SP.licMes[f];
+      push('Licenciamento '+ano, isoDate(ano, mes, ultimoDiaMes(ano,mes)));
+    }
+  }
+  for(const mu of DB.multas.filter(m=>m.vehId===vehId && m.status==='pendente' && m.vencimento)){
+    push('Multa: '+mu.descricao+' ('+fmtBRL(mu.valor)+')', mu.vencimento);
+  }
+  for(const l of DB.lembretes.filter(l=>l.vehId===vehId && !l.feito && l.data)){
+    push('Lembrete: '+l.titulo, l.data);
+  }
+  return out;
+}
+
+/* ---- Condutores: alertas de CNH vencendo (30 dias de antecedência) ---- */
+function alertasCNH(){
+  const hoje = todayISO();
+  const out = {vencidas:[], proximas:[]};
+  for(const d of DB.drivers){
+    if(!d.validade) continue;
+    const dias = daysBetween(hoje, d.validade);
+    if(dias <= 0) out.vencidas.push({nome:'CNH de '+d.nome+' vencida em '+fmtDate(d.validade), dias});
+    else if(dias <= 30) out.proximas.push({nome:'CNH de '+d.nome+' vence em '+fmtDate(d.validade)+' ('+dias+' dia(s))', dias});
+  }
+  return out;
+}
+function pontosCondutor(condutorId){
+  // pontos das multas dos últimos 12 meses vinculadas ao condutor
+  const corte = addMonths(todayISO(), -12);
+  return DB.multas.filter(m=>m.condutorId===condutorId && m.data >= corte)
+                  .reduce((s,m)=>s+(m.pontos||0),0);
+}
+function nomeCondutor(id){ const d = DB.drivers.find(x=>x.id===id); return d? d.nome : null; }
+
+/* ============ NOTIFICAÇÕES ============ */
+function notificar(){
+  if(!DB.settings.notif || !('Notification' in window) || Notification.permission!=='granted') return;
+  const v = curVeh(); if(!v) return;
+  const a = alertas(v.id), d = docAlertas(v.id), c = alertasCNH();
+  const rod = rodizioHoje(v);
+  const total = a.vencidas.length + a.proximas.length + d.vencidas.length + d.proximas.length + c.vencidas.length + c.proximas.length + (rod?1:0);
+  if(total === 0) return;
+  const linhas = [];
+  if(rod) linhas.push('🚫 RODÍZIO HOJE (7-10h / 17-20h no centro expandido de SP)');
+  a.vencidas.forEach(x=>linhas.push('🔴 VENCIDA: '+x.m.nome));
+  d.vencidas.forEach(x=>linhas.push('🔴 VENCIDO: '+x.nome));
+  c.vencidas.forEach(x=>linhas.push('🔴 '+x.nome));
+  a.proximas.forEach(x=>linhas.push('🟡 Em breve: '+x.m.nome));
+  d.proximas.forEach(x=>linhas.push('🟡 Em breve: '+x.nome));
+  c.proximas.forEach(x=>linhas.push('🟡 '+x.nome));
+  try{
+    new Notification('🚗 '+v.nome+' — '+total+' manutenção(ões) pendente(s)', { body: linhas.slice(0,6).join('\n') });
+  }catch(e){ console.warn(e); }
+}
+
+/* ============ NAVEGAÇÃO / RENDER ============ */
+function showTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  render();
+}
+function switchVehicle(id){
+  DB.settings.currentVehId = id; save(); render();
+}
+function render(){
+  renderVehSelector();
+  renderBadge();
+  const main = document.getElementById('main');
+  if(DB.vehicles.length===0 && currentTab!=='ajustes'){
+    main.innerHTML = `
+      <div class="card">
+        <div class="empty">
+          <div class="big">🚗</div>
+          <p><strong>Bem-vindo ao RodaBoa!</strong></p>
+          <p class="muted" style="margin:8px 0 16px">Cadastre seu primeiro veículo para começar a controlar abastecimentos, consumo e manutenções.</p>
+          <button class="btn" onclick="dlgVeiculo()">+ Cadastrar veículo</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const renders = {frota:renderFrota, painel:renderPainel, abastecimento:renderAbastecimento, manutencao:renderManutencao, documentos:renderDocumentos, despesas:renderDespesas, checklist:renderChecklist, condutores:renderCondutores, relatorios:renderRelatorios, historico:renderHistorico, veiculos:renderVeiculos, ajustes:renderAjustes};
+  main.innerHTML = renders[currentTab]();
+  if(currentTab==='painel') desenharGraficos();
+}
+function renderVehSelector(){
+  const sel = document.getElementById('vehSelector');
+  if(DB.vehicles.length===0){ sel.innerHTML='<option>Nenhum veículo</option>'; sel.disabled=true; return; }
+  sel.disabled=false;
+  if(!curVeh()) DB.settings.currentVehId = DB.vehicles[0].id;
+  sel.innerHTML = DB.vehicles.map(v=>`<option value="${v.id}" ${v.id===DB.settings.currentVehId?'selected':''}>${esc(v.nome)}${v.placa?' · '+esc(v.placa):''}</option>`).join('');
+}
+function renderBadge(){
+  const b = document.getElementById('badgeManut');
+  const bd = document.getElementById('badgeDocs');
+  const v = curVeh();
+  if(!v){ b.style.display='none'; bd.style.display='none'; return; }
+  const a = alertas(v.id);
+  const n = a.vencidas.length + a.proximas.length;
+  b.style.display = n? 'inline-block':'none';
+  b.textContent = n;
+  const d = docAlertas(v.id);
+  const nd = d.vencidas.length + d.proximas.length;
+  bd.style.display = nd? 'inline-block':'none';
+  bd.textContent = nd;
+  const bc = document.getElementById('badgeCond');
+  const c = alertasCNH();
+  const nc = c.vencidas.length + c.proximas.length;
+  bc.style.display = nc? 'inline-block':'none';
+  bc.textContent = nc;
+}
+
+/* ============ BANNER DE ALERTAS ============ */
+function bannerAlertas(v){
+  const a = alertas(v.id);
+  let html = '';
+  if(a.vencidas.length){
+    html += `<div class="alert-banner danger"><span style="font-size:1.3rem">🔴</span><div>
+      <strong>Manutenção vencida!</strong>
+      <ul>${a.vencidas.map(x=>`<li>${esc(x.m.nome)} ${x.s.kmRest!=null&&x.s.kmRest<=0?`(${fmtKm(-x.s.kmRest)} além do previsto)`:''}${x.s.diasRest!=null&&x.s.diasRest<=0?` (${-x.s.diasRest} dia(s) de atraso)`:''}</li>`).join('')}</ul>
+    </div></div>`;
+  }
+  if(a.proximas.length){
+    html += `<div class="alert-banner warn"><span style="font-size:1.3rem">🟡</span><div>
+      <strong>Manutenção próxima do vencimento:</strong>
+      <ul>${a.proximas.map(x=>`<li>${esc(x.m.nome)} ${x.s.kmRest!=null&&x.s.kmRest>0?`(faltam ${fmtKm(x.s.kmRest)})`:''}${x.s.diasRest!=null&&x.s.diasRest>0?` (em ${x.s.diasRest} dia(s))`:''}</li>`).join('')}</ul>
+    </div></div>`;
+  }
+  return html;
+}
+
+function bannerDocs(v){
+  const d = docAlertas(v.id);
+  let html = '';
+  if(d.vencidas.length){
+    html += `<div class="alert-banner danger"><span style="font-size:1.3rem">🔴</span><div>
+      <strong>Documentos/multas vencidos!</strong>
+      <ul>${d.vencidas.map(x=>`<li>${esc(x.nome)} — venceu em ${fmtDate(x.venc)}</li>`).join('')}</ul>
+    </div></div>`;
+  }
+  if(d.proximas.length){
+    html += `<div class="alert-banner warn"><span style="font-size:1.3rem">🟡</span><div>
+      <strong>Documentos/multas a vencer:</strong>
+      <ul>${d.proximas.map(x=>`<li>${esc(x.nome)} — vence em ${fmtDate(x.venc)} (${x.dias} dia(s))</li>`).join('')}</ul>
+    </div></div>`;
+  }
+  return html;
+}
+
+/* ============ ABA: PAINEL ============ */
+function renderPainel(){
+  const v = curVeh(); if(!v) return '';
+  const cons = consumoStats(v.id);
+  const rod = rodagemMensal(v.id);
+  const logs = vehFuel(v.id);
+  const hoje = todayISO();
+  const mesAtual = hoje.slice(0,7);
+  const gastoCombMes = DB.fuel.filter(f=>f.vehId===v.id && f.data.slice(0,7)===mesAtual).reduce((s,f)=>s+f.valorTotal,0);
+  const gastoManutMes = DB.history.filter(h=>h.vehId===v.id && h.data.slice(0,7)===mesAtual).reduce((s,h)=>s+(h.custo||0),0);
+  const gastoDespMes = DB.expenses.filter(e=>e.vehId===v.id && e.data.slice(0,7)===mesAtual).reduce((s,e)=>s+e.valor,0);
+  const gastoTotal = DB.fuel.filter(f=>f.vehId===v.id).reduce((s,f)=>s+f.valorTotal,0)
+                   + DB.history.filter(h=>h.vehId===v.id).reduce((s,h)=>s+(h.custo||0),0)
+                   + DB.expenses.filter(e=>e.vehId===v.id).reduce((s,e)=>s+e.valor,0);
+  // custo por km: gasto combustível / km rodados no período dos abastecimentos
+  let custoKm = null;
+  if(logs.length>=2){
+    const kmRodado = logs[logs.length-1].km - logs[0].km;
+    const gastoComb = logs.slice(1).reduce((s,f)=>s+f.valorTotal,0);
+    if(kmRodado>0) custoKm = gastoComb/kmRodado;
+  }
+  const proximas = vehMaint(v.id).map(m=>({m, s:maintStatus(m)}))
+      .filter(x=>x.s.proximaKm!=null || x.s.proximaData!=null)
+      .sort((a,b)=>{
+        const ra = a.s.kmRest!=null ? a.s.kmRest : (a.s.diasRest!=null? a.s.diasRest*40 : 1e12);
+        const rb = b.s.kmRest!=null ? b.s.kmRest : (b.s.diasRest!=null? b.s.diasRest*40 : 1e12);
+        return ra-rb;
+      }).slice(0,5);
+
+  const diaRod = rodizioDia(v);
+  return bannerRodizio(v) + bannerAlertas(v) + bannerDocs(v) + bannerVistoria(v) + `
+  <div class="card">
+    <h2>📍 ${esc(v.nome)} ${v.placa?'· '+esc(v.placa):''}
+      <span class="spacer"></span>
+      <button class="btn sm" onclick="dlgAtualizarKm()">Atualizar km</button>
+    </h2>
+    <div class="grid cols-4">
+      <div class="stat"><div class="val">${fmtKm(v.kmAtual)}</div><div class="lbl">Hodômetro atual${v.kmData? ' ('+fmtDate(v.kmData)+')':''}</div></div>
+      <div class="stat"><div class="val">${cons.media? fmtNum(cons.media)+' km/l' : '—'}</div><div class="lbl">Consumo médio</div></div>
+      <div class="stat"><div class="val">${rod? fmtKm(rod)+'/mês' : '—'}</div><div class="lbl">Média de rodagem</div></div>
+      <div class="stat"><div class="val">${custoKm? fmtBRL(custoKm) : '—'}</div><div class="lbl">Custo por km (combustível)</div></div>
+      <div class="stat"><div class="val" style="${rodizioHoje(v)?'color:var(--danger)':''}">${diaRod!=null? (rodizioHoje(v)?'🚫 HOJE':DIAS_SEMANA[diaRod].replace('-feira','')) : '—'}</div><div class="lbl">Rodízio (7-10h / 17-20h)</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💰 Gastos</h2>
+    <div class="grid cols-4">
+      <div class="stat"><div class="val">${fmtBRL(gastoCombMes)}</div><div class="lbl">Combustível neste mês</div></div>
+      <div class="stat"><div class="val">${fmtBRL(gastoManutMes)}</div><div class="lbl">Manutenção neste mês</div></div>
+      <div class="stat"><div class="val">${fmtBRL(gastoDespMes)}</div><div class="lbl">Outras despesas neste mês</div></div>
+      <div class="stat"><div class="val">${fmtBRL(gastoTotal)}</div><div class="lbl">Gasto total registrado</div></div>
+    </div>
+    <div style="margin-top:14px">
+      <canvas id="chartGastos" height="170"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⛽ Evolução do consumo (km/l)</h2>
+    ${cons.pontos.length>=2 ? '<canvas id="chartConsumo" height="170"></canvas>'
+      : '<p class="muted">Registre ao menos 2 abastecimentos com <strong>tanque cheio</strong> para calcular o consumo.</p>'}
+  </div>
+
+  <div class="card">
+    <h2>🔜 Próximas manutenções</h2>
+    ${proximas.length===0 ? '<p class="muted">Nenhuma manutenção planejada. Cadastre itens na aba Manutenções.</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>Próxima em</th><th>Situação</th></tr>
+      ${proximas.map(({m,s})=>`
+        <tr>
+          <td>${esc(m.nome)}</td>
+          <td>${[s.proximaKm!=null?fmtKm(s.proximaKm):null, s.proximaData?fmtDate(s.proximaData):null].filter(Boolean).join(' ou ')}
+              ${s.dataEstimada && !s.proximaData ? `<div class="muted">previsão: ${fmtDate(s.dataEstimada)}</div>`:''}</td>
+          <td>${tagStatus(s)}</td>
+        </tr>`).join('')}
+    </table></div>`}
+  </div>`;
+}
+function tagStatus(s){
+  if(s.status==='vencida') return '<span class="tag danger">Vencida</span>';
+  if(s.status==='proxima') return '<span class="tag warn">Em breve</span>';
+  return '<span class="tag ok">Em dia</span>';
+}
+
+/* ============ GRÁFICOS (canvas puro) ============ */
+function desenharGraficos(){
+  const v = curVeh(); if(!v) return;
+  // Consumo
+  const cons = consumoStats(v.id);
+  const c1 = document.getElementById('chartConsumo');
+  if(c1 && cons.pontos.length>=2) lineChart(c1, cons.pontos.map(p=>({x:fmtDate(p.data).slice(0,5), y:p.consumo})), 'km/l');
+  // Gastos por mês (últimos 12)
+  const c2 = document.getElementById('chartGastos');
+  if(c2){
+    const meses = [];
+    const now = new Date();
+    for(let i=11;i>=0;i--){
+      const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+      meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+    }
+    const dados = meses.map(m=>{
+      const comb = DB.fuel.filter(f=>f.vehId===v.id && f.data.slice(0,7)===m).reduce((s,f)=>s+f.valorTotal,0);
+      const man  = DB.history.filter(h=>h.vehId===v.id && h.data.slice(0,7)===m).reduce((s,h)=>s+(h.custo||0),0);
+      const desp = DB.expenses.filter(e=>e.vehId===v.id && e.data.slice(0,7)===m).reduce((s,e)=>s+e.valor,0);
+      return {x: m.slice(5)+'/'+m.slice(2,4), y: comb+man+desp};
+    });
+    if(dados.some(d=>d.y>0)) barChart(c2, dados);
+    else c2.parentElement.innerHTML = '<p class="muted">Sem gastos registrados nos últimos 12 meses.</p>';
+  }
+}
+function setupCanvas(cv){
+  const dpr = window.devicePixelRatio||1;
+  const w = cv.parentElement.clientWidth, h = cv.getAttribute('height')|0;
+  cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h+'px';
+  const ctx = cv.getContext('2d'); ctx.scale(dpr,dpr);
+  return {ctx, w, h};
+}
+function lineChart(cv, pts, unidade){
+  const {ctx,w,h} = setupCanvas(cv);
+  const pad = {l:44,r:10,t:12,b:24};
+  const ys = pts.map(p=>p.y);
+  let min = Math.min(...ys), max = Math.max(...ys);
+  if(min===max){min-=1;max+=1;} const range = max-min;
+  min -= range*.15; max += range*.15;
+  const X = i => pad.l + (w-pad.l-pad.r) * (pts.length===1?0.5:i/(pts.length-1));
+  const Y = v => h-pad.b - (h-pad.t-pad.b) * ((v-min)/(max-min));
+  ctx.strokeStyle='#334155'; ctx.fillStyle='#94a3b8'; ctx.font='11px Segoe UI'; ctx.lineWidth=1;
+  for(let g=0; g<=3; g++){
+    const val = min + (max-min)*g/3, y = Y(val);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillText(fmtNum(val), 4, y+4);
+  }
+  ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; ctx.beginPath();
+  pts.forEach((p,i)=>{ i? ctx.lineTo(X(i),Y(p.y)) : ctx.moveTo(X(i),Y(p.y)); });
+  ctx.stroke();
+  ctx.fillStyle='#38bdf8';
+  pts.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(X(i),Y(p.y),3.5,0,7); ctx.fill(); });
+  ctx.fillStyle='#94a3b8';
+  const step = Math.ceil(pts.length/8);
+  pts.forEach((p,i)=>{ if(i%step===0) ctx.fillText(p.x, X(i)-14, h-6); });
+}
+function barChart(cv, pts){
+  const {ctx,w,h} = setupCanvas(cv);
+  const pad = {l:56,r:6,t:12,b:24};
+  const max = Math.max(...pts.map(p=>p.y), 1)*1.15;
+  const bw = (w-pad.l-pad.r)/pts.length;
+  ctx.strokeStyle='#334155'; ctx.fillStyle='#94a3b8'; ctx.font='11px Segoe UI';
+  for(let g=0; g<=3; g++){
+    const val = max*g/3, y = h-pad.b - (h-pad.t-pad.b)*g/3;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillText(val>=1000? 'R$'+fmtNum(val/1000)+'k' : 'R$'+Math.round(val), 2, y+4);
+  }
+  pts.forEach((p,i)=>{
+    const bh = (h-pad.t-pad.b)*(p.y/max);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(pad.l + i*bw + bw*.18, h-pad.b-bh, bw*.64, bh);
+    ctx.fillStyle='#94a3b8';
+    if(i%2===0) ctx.fillText(p.x, pad.l + i*bw + bw*.1, h-6);
+  });
+}
+
+/* ============ ABA: ABASTECIMENTOS ============ */
+function renderAbastecimento(){
+  const v = curVeh(); if(!v) return '';
+  const logs = vehFuel(v.id).slice().reverse();
+  return `
+  <div class="card">
+    <h2>⛽ Novo abastecimento <span class="spacer"></span></h2>
+    <form onsubmit="salvarAbastecimento(event)">
+      <div class="row">
+        <div class="field"><label>Data</label><input type="date" id="fData" value="${todayISO()}" required></div>
+        <div class="field"><label>Hodômetro (km)</label><input type="number" id="fKm" min="0" step="1" value="${v.kmAtual||''}" required></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Litros</label><input type="number" id="fLitros" min="0.1" step="0.01" required></div>
+        <div class="field"><label>Valor total (R$)</label><input type="number" id="fValor" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Combustível</label>
+          <select id="fComb"><option>Gasolina</option><option>Etanol</option><option>Diesel</option><option>GNV</option><option>Flex (mistura)</option></select>
+        </div>
+        ${DB.drivers.length? `<div class="field"><label>Condutor</label>
+          <select id="fCond"><option value="">—</option>${DB.drivers.map(d=>`<option value="${d.id}">${esc(d.nome)}</option>`).join('')}</select>
+        </div>`:''}
+      </div>
+      <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="fCheio" checked style="width:auto"> Tanque cheio (necessário para calcular o consumo)
+      </label></div>
+      <button class="btn" type="submit">Registrar abastecimento</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>📜 Últimos abastecimentos</h2>
+    ${logs.length===0 ? '<p class="muted">Nenhum abastecimento registrado ainda.</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Data</th><th>Km</th><th>Litros</th><th>Valor</th><th>R$/l</th><th>Cheio</th><th></th></tr>
+      ${logs.map(f=>`
+        <tr>
+          <td>${fmtDate(f.data)}</td>
+          <td>${fmtKm(f.km)}</td>
+          <td>${fmtNum(f.litros,2)}</td>
+          <td>${fmtBRL(f.valorTotal)}</td>
+          <td>${fmtBRL(f.valorTotal/f.litros)}</td>
+          <td>${f.tanqueCheio?'✅':'—'}</td>
+          <td class="actions-cell"><button class="icon-btn" title="Excluir" onclick="excluirAbastecimento('${f.id}')">🗑️</button></td>
+        </tr>`).join('')}
+    </table></div>`}
+  </div>`;
+}
+function salvarAbastecimento(ev){
+  ev.preventDefault();
+  const v = curVeh(); if(!v) return;
+  const km = Number(document.getElementById('fKm').value);
+  const f = {
+    id: uid(), vehId: v.id,
+    data: document.getElementById('fData').value,
+    km,
+    litros: Number(document.getElementById('fLitros').value),
+    valorTotal: Number(document.getElementById('fValor').value),
+    combustivel: document.getElementById('fComb').value,
+    tanqueCheio: document.getElementById('fCheio').checked,
+    condutorId: document.getElementById('fCond') && document.getElementById('fCond').value ? document.getElementById('fCond').value : null
+  };
+  DB.fuel.push(f);
+  if(km > (v.kmAtual||0)){ v.kmAtual = km; v.kmData = f.data; }
+  save(); render();
+}
+function excluirAbastecimento(id){
+  if(!confirm('Excluir este abastecimento?')) return;
+  DB.fuel = DB.fuel.filter(f=>f.id!==id); save(); render();
+}
+
+/* ============ ABA: MANUTENÇÕES ============ */
+function renderManutencao(){
+  const v = curVeh(); if(!v) return '';
+  const itens = vehMaint(v.id).map(m=>({m, s:maintStatus(m)}));
+  const ordem = {vencida:0, proxima:1, ok:2};
+  itens.sort((a,b)=> ordem[a.s.status]-ordem[b.s.status] || a.m.nome.localeCompare(b.m.nome));
+  return bannerAlertas(v) + `
+  <div class="card">
+    <h2>🔧 Plano de manutenção
+      <span class="spacer"></span>
+      <button class="btn sm" onclick="dlgItemManut()">+ Novo item</button>
+      ${itens.length===0? `<button class="btn sm sec" onclick="aplicarPlanoPadrao()">Aplicar plano padrão</button>`:''}
+    </h2>
+    ${itens.length===0 ? '<p class="muted">Nenhum item de manutenção cadastrado. Use o <strong>plano padrão</strong> (óleo, filtros, pneus, fluidos etc.) ou crie itens personalizados.</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>Intervalo</th><th>Última</th><th>Próxima</th><th>Situação</th><th></th></tr>
+      ${itens.map(({m,s})=>`
+        <tr>
+          <td>${esc(m.nome)}</td>
+          <td class="muted">${[m.intervaloKm?fmtKm(m.intervaloKm):null, m.intervaloMeses? m.intervaloMeses+' meses':null].filter(Boolean).join(' / ')||'—'}</td>
+          <td class="muted">${[m.ultimaKm!=null?fmtKm(m.ultimaKm):null, m.ultimaData?fmtDate(m.ultimaData):null].filter(Boolean).join('<br>')||'—'}</td>
+          <td>${[s.proximaKm!=null?fmtKm(s.proximaKm):null, s.proximaData?fmtDate(s.proximaData):null].filter(Boolean).join('<br>')||'—'}
+              ${s.dataEstimada && !s.proximaData? `<div class="muted">previsão: ${fmtDate(s.dataEstimada)}</div>`:''}</td>
+          <td>${tagStatus(s)}</td>
+          <td class="actions-cell">
+            <button class="btn sm" onclick="dlgRegistrarManut('${m.id}')">Feita ✓</button>
+            <button class="icon-btn" title="Editar" onclick="dlgItemManut('${m.id}')">✏️</button>
+            <button class="icon-btn" title="Excluir" onclick="excluirItemManut('${m.id}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>`}
+    <p class="muted" style="margin-top:10px">💡 Clique em <strong>Feita ✓</strong> quando realizar a manutenção — o próximo vencimento é recalculado automaticamente e o serviço vai para o Histórico.</p>
+  </div>`;
+}
+function aplicarPlanoPadrao(){
+  const v = curVeh(); if(!v) return;
+  const hoje = todayISO();
+  for(const p of DEFAULT_PLAN){
+    DB.maint.push({id:uid(), vehId:v.id, nome:p.nome, intervaloKm:p.intervaloKm, intervaloMeses:p.intervaloMeses, ultimaKm: p.intervaloKm? (v.kmAtual||0) : null, ultimaData: hoje});
+  }
+  save(); render();
+  alert('Plano padrão aplicado com '+DEFAULT_PLAN.length+' itens!\n\nImportante: o sistema assumiu que todos os itens estão em dia HOJE, com a quilometragem atual. Edite cada item (✏️) para informar quando cada manutenção foi feita de verdade.');
+}
+function dlgItemManut(id){
+  const m = id ? DB.maint.find(x=>x.id===id) : null;
+  openDialog(`
+    <h3>${m?'Editar':'Novo'} item de manutenção</h3>
+    <form onsubmit="salvarItemManut(event,'${id||''}')">
+      <div class="field"><label>Nome do item</label><input id="mNome" required value="${m?esc(m.nome):''}" placeholder="Ex.: Troca de óleo do motor"></div>
+      <div class="row">
+        <div class="field"><label>Intervalo em km (opcional)</label><input type="number" id="mIntKm" min="1" value="${m&&m.intervaloKm?m.intervaloKm:''}" placeholder="Ex.: 10000"></div>
+        <div class="field"><label>Intervalo em meses (opcional)</label><input type="number" id="mIntMes" min="1" value="${m&&m.intervaloMeses?m.intervaloMeses:''}" placeholder="Ex.: 12"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Última vez feita — km</label><input type="number" id="mUltKm" min="0" value="${m&&m.ultimaKm!=null?m.ultimaKm:''}"></div>
+        <div class="field"><label>Última vez feita — data</label><input type="date" id="mUltData" value="${m&&m.ultimaData?m.ultimaData:''}"></div>
+      </div>
+      <p class="muted">Informe pelo menos um intervalo (km ou meses). O que vencer primeiro dispara o aviso.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Salvar</button>
+      </div>
+    </form>`);
+}
+function salvarItemManut(ev, id){
+  ev.preventDefault();
+  const intKm = document.getElementById('mIntKm').value ? Number(document.getElementById('mIntKm').value) : null;
+  const intMes = document.getElementById('mIntMes').value ? Number(document.getElementById('mIntMes').value) : null;
+  if(!intKm && !intMes){ alert('Informe pelo menos um intervalo (km ou meses).'); return; }
+  const dados = {
+    nome: document.getElementById('mNome').value.trim(),
+    intervaloKm: intKm, intervaloMeses: intMes,
+    ultimaKm: document.getElementById('mUltKm').value ? Number(document.getElementById('mUltKm').value) : null,
+    ultimaData: document.getElementById('mUltData').value || null
+  };
+  if(id){ Object.assign(DB.maint.find(x=>x.id===id), dados); }
+  else { DB.maint.push(Object.assign({id:uid(), vehId:curVeh().id}, dados)); }
+  save(); closeDialog(); render();
+}
+function excluirItemManut(id){
+  if(!confirm('Excluir este item do plano de manutenção?')) return;
+  DB.maint = DB.maint.filter(m=>m.id!==id); save(); render();
+}
+function dlgRegistrarManut(id){
+  const m = DB.maint.find(x=>x.id===id); if(!m) return;
+  const v = curVeh();
+  openDialog(`
+    <h3>Registrar: ${esc(m.nome)}</h3>
+    <form onsubmit="salvarRegistroManut(event,'${id}')">
+      <div class="row">
+        <div class="field"><label>Data</label><input type="date" id="rData" value="${todayISO()}" required></div>
+        <div class="field"><label>Km no momento</label><input type="number" id="rKm" min="0" value="${v.kmAtual||''}" required></div>
+      </div>
+      <div class="field"><label>Custo (R$) — opcional</label><input type="number" id="rCusto" min="0" step="0.01"></div>
+      <div class="field"><label>Observações — opcional</label><textarea id="rNotas" rows="2" placeholder="Oficina, peças, marca do óleo..."></textarea></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Confirmar ✓</button>
+      </div>
+    </form>`);
+}
+function salvarRegistroManut(ev, id){
+  ev.preventDefault();
+  const m = DB.maint.find(x=>x.id===id); if(!m) return;
+  const v = curVeh();
+  const data = document.getElementById('rData').value;
+  const km = Number(document.getElementById('rKm').value);
+  m.ultimaData = data; m.ultimaKm = km;
+  DB.history.push({
+    id: uid(), vehId: v.id, nome: m.nome, data, km,
+    custo: document.getElementById('rCusto').value ? Number(document.getElementById('rCusto').value) : 0,
+    notas: document.getElementById('rNotas').value.trim()
+  });
+  if(km > (v.kmAtual||0)){ v.kmAtual = km; v.kmData = data; }
+  save(); closeDialog(); render();
+}
+
+/* ============ ABA: FROTA ============ */
+function renderFrota(){
+  const mes = todayISO().slice(0,7);
+  let totGastoMes = 0, totMultas = 0, totVencidas = 0, totProximas = 0;
+  const linhas = DB.vehicles.map(v=>{
+    const am = alertas(v.id), ad = docAlertas(v.id);
+    const venc = am.vencidas.length + ad.vencidas.length;
+    const prox = am.proximas.length + ad.proximas.length;
+    totVencidas += venc; totProximas += prox;
+    const multasPend = DB.multas.filter(m=>m.vehId===v.id && m.status==='pendente');
+    const valMultas = multasPend.reduce((s,m)=>s+(m.valor||0),0);
+    totMultas += valMultas;
+    const gastoMes = DB.fuel.filter(f=>f.vehId===v.id && f.data.slice(0,7)===mes).reduce((s,f)=>s+f.valorTotal,0)
+                   + DB.history.filter(h=>h.vehId===v.id && h.data.slice(0,7)===mes).reduce((s,h)=>s+(h.custo||0),0)
+                   + DB.expenses.filter(e=>e.vehId===v.id && e.data.slice(0,7)===mes).reduce((s,e)=>s+e.valor,0);
+    totGastoMes += gastoMes;
+    const cons = consumoStats(v.id).media;
+    const situacao = venc? '<span class="tag danger">'+venc+' vencida(s)</span>'
+                   : prox? '<span class="tag warn">'+prox+' em breve</span>'
+                   : '<span class="tag ok">Em dia</span>';
+    const pend = [];
+    if(am.vencidas.length+am.proximas.length) pend.push('🔧 '+(am.vencidas.length+am.proximas.length));
+    if(ad.vencidas.length+ad.proximas.length) pend.push('📄 '+(ad.vencidas.length+ad.proximas.length));
+    if(multasPend.length) pend.push('🚨 '+multasPend.length+' multa(s)');
+    const diaRod = rodizioDia(v);
+    const rodTxt = diaRod==null ? '<span class="muted">—</span>'
+      : rodizioHoje(v) ? '<span class="tag danger">🚫 HOJE</span>'
+      : DIAS_CURTOS[diaRod];
+    return `<tr>
+      <td><strong>${esc(v.nome)}</strong>${v.placa?`<div class="muted">${esc(v.placa)}</div>`:''}</td>
+      <td>${fmtKm(v.kmAtual)}</td>
+      <td>${rodTxt}</td>
+      <td>${cons? fmtNum(cons)+' km/l':'—'}</td>
+      <td>${fmtBRL(gastoMes)}</td>
+      <td>${valMultas? fmtBRL(valMultas):'—'}</td>
+      <td>${pend.join('<br>')||'<span class="muted">—</span>'}</td>
+      <td>${situacao}</td>
+      <td class="actions-cell"><button class="btn sm" onclick="abrirVeiculo('${v.id}')">Abrir</button></td>
+    </tr>`;
+  }).join('');
+  const emRodizio = DB.vehicles.filter(v=>rodizioHoje(v));
+  // alertas consolidados da frota inteira
+  let alertasFrota = '';
+  const listaVenc = [];
+  for(const v of DB.vehicles){
+    const am = alertas(v.id), ad = docAlertas(v.id);
+    am.vencidas.forEach(x=>listaVenc.push(esc(v.nome)+': '+esc(x.m.nome)));
+    ad.vencidas.forEach(x=>listaVenc.push(esc(v.nome)+': '+esc(x.nome)));
+  }
+  if(emRodizio.length){
+    alertasFrota += `<div class="alert-banner danger"><span style="font-size:1.3rem">🚫</span><div>
+      <strong>Rodízio HOJE (${DIAS_SEMANA[new Date().getDay()]}):</strong> ${emRodizio.map(v=>esc(v.nome)+(v.placa?' ('+esc(v.placa)+')':'')).join(', ')}
+      <p class="muted" style="margin-top:4px">Restrição das 7h às 10h e das 17h às 20h no centro expandido de SP. Multa: R$ 130,16 + 4 pontos.</p>
+    </div></div>`;
+  }
+  if(listaVenc.length){
+    alertasFrota += `<div class="alert-banner danger"><span style="font-size:1.3rem">🔴</span><div>
+      <strong>Pendências vencidas na frota:</strong>
+      <ul>${listaVenc.map(x=>`<li>${x}</li>`).join('')}</ul>
+    </div></div>`;
+  }
+  const cnh = alertasCNH();
+  if(cnh.vencidas.length || cnh.proximas.length){
+    alertasFrota += `<div class="alert-banner ${cnh.vencidas.length?'danger':'warn'}"><span style="font-size:1.3rem">👤</span><div>
+      <strong>Atenção com CNH de condutores:</strong>
+      <ul>${cnh.vencidas.concat(cnh.proximas).map(x=>`<li>${esc(x.nome)}</li>`).join('')}</ul>
+    </div></div>`;
+  }
+  return alertasFrota + `
+  <div class="card">
+    <h2>🏢 Visão geral da frota <span class="spacer"></span><button class="btn sm" onclick="dlgVeiculo()">+ Novo veículo</button></h2>
+    <div class="grid cols-4" style="margin-bottom:14px">
+      <div class="stat"><div class="val">${DB.vehicles.length}</div><div class="lbl">Veículos</div></div>
+      <div class="stat"><div class="val" style="color:${totVencidas?'var(--danger)':'var(--ok)'}">${totVencidas}</div><div class="lbl">Pendências vencidas</div></div>
+      <div class="stat"><div class="val" style="color:${totProximas?'var(--warn)':'var(--ok)'}">${totProximas}</div><div class="lbl">Vencendo em breve</div></div>
+      <div class="stat"><div class="val">${fmtBRL(totGastoMes)}</div><div class="lbl">Gasto da frota no mês</div></div>
+    </div>
+    ${totMultas? `<p class="muted" style="margin-bottom:10px">🚨 Multas pendentes na frota: <strong style="color:var(--danger)">${fmtBRL(totMultas)}</strong></p>`:''}
+    <div class="table-wrap"><table>
+      <tr><th>Veículo</th><th>Km</th><th>Rodízio</th><th>Consumo</th><th>Gasto no mês</th><th>Multas</th><th>Pendências</th><th>Situação</th><th></th></tr>
+      ${linhas}
+    </table></div>
+    <p class="muted" style="margin-top:10px">💡 Clique em <strong>Abrir</strong> para ver o painel completo do veículo. Pendências: 🔧 manutenção · 📄 IPVA/licenciamento · 🚨 multas.</p>
+  </div>`;
+}
+function abrirVeiculo(id){
+  DB.settings.currentVehId = id; save(); showTab('painel');
+}
+
+/* ============ ABA: DOCUMENTOS (IPVA / LICENCIAMENTO / MULTAS) ============ */
+function renderDocumentos(){
+  const v = curVeh(); if(!v) return '';
+  const ano = new Date().getFullYear();
+  const hoje = todayISO();
+  const f = placaFinal(v);
+  const semPlaca = `<div class="card"><h2>📄 IPVA e Licenciamento</h2>
+    <p class="muted">Cadastre a <strong>placa</strong> do veículo (aba Veículos ✏️) para que os prazos de IPVA e licenciamento sejam calculados automaticamente pelo final da placa, conforme o calendário oficial de SP.</p></div>`;
+
+  let docsHtml = '';
+  if(f != null){
+    const stI = ipvaState(v.id, ano);
+    const parcelas = ipvaParcelas(v, ano);
+    const tagDoc = (venc, pago) => {
+      if(pago) return '<span class="tag ok">Pago ✓</span>';
+      const dias = daysBetween(hoje, venc);
+      if(dias<=0) return '<span class="tag danger">Vencido</span>';
+      if(dias<=DB.settings.avisoDias) return `<span class="tag warn">Vence em ${dias} dia(s)</span>`;
+      return '<span class="tag ok">A vencer</span>';
+    };
+    const stL = licState(v.id, ano);
+    const mesLic = CAL_SP.licMes[f];
+    const vencLic = isoDate(ano, mesLic, ultimoDiaMes(ano, mesLic));
+    docsHtml = `
+    <div class="card">
+      <h2>🧾 IPVA ${ano} <span class="spacer"></span><span class="muted">final de placa ${f}</span></h2>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field"><label>Forma de pagamento</label>
+          <select onchange="setModoIpva(this.value)">
+            <option value="cota" ${stI.modo==='cota'?'selected':''}>Cota única em janeiro (3% de desconto)</option>
+            <option value="parc" ${stI.modo==='parc'?'selected':''}>Parcelado em 5x (janeiro a maio)</option>
+          </select>
+        </div>
+        <div class="field"><label>Valor total do IPVA (R$) — opcional</label>
+          <input type="number" min="0" step="0.01" value="${stI.valor??''}" onchange="setValorIpva(this.value)">
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <tr><th>Parcela</th><th>Vencimento</th><th>Situação</th><th></th></tr>
+        ${parcelas.map((p,i)=>`
+          <tr>
+            <td>${p.label}</td>
+            <td>${fmtDate(p.venc)}</td>
+            <td>${tagDoc(p.venc, !!stI.pagos[i])}</td>
+            <td class="actions-cell"><button class="btn sm ${stI.pagos[i]?'sec':''}" onclick="togglePagoIpva(${i})">${stI.pagos[i]?'Desfazer':'Pago ✓'}</button></td>
+          </tr>`).join('')}
+      </table></div>
+      <p class="muted" style="margin-top:8px">Datas conforme o calendário da Sefaz-SP por final de placa. Confirme os valores no site oficial — se o vencimento cair em fim de semana/feriado, vale o próximo dia útil.</p>
+    </div>
+    <div class="card">
+      <h2>🚗 Licenciamento ${ano} (CRLV-e)</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Documento</th><th>Prazo</th><th>Taxa</th><th>Situação</th><th></th></tr>
+        <tr>
+          <td>Licenciamento anual</td>
+          <td>${fmtDate(vencLic)}</td>
+          <td>${fmtBRL(stL.valor||CAL_SP.licTaxa)}</td>
+          <td>${tagDoc(vencLic, stL.pago)}</td>
+          <td class="actions-cell"><button class="btn sm ${stL.pago?'sec':''}" onclick="toggleLicPago()">${stL.pago?'Desfazer':'Pago ✓'}</button></td>
+        </tr>
+      </table></div>
+      <p class="muted" style="margin-top:8px">Calendário Detran-SP ${ano}: finais 1-2 → julho · 3-4 → agosto · 5-6 → setembro · 7-8 → outubro · 9 → novembro · 0 → dezembro. Pode ser antecipado a qualquer momento no site do Detran-SP.</p>
+    </div>`;
+  }
+
+  const multas = DB.multas.filter(m=>m.vehId===v.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  const pend = multas.filter(m=>m.status==='pendente');
+  const tagMulta = m => m.status==='paga' ? '<span class="tag ok">Paga</span>'
+    : m.status==='recurso' ? '<span class="tag warn">Em recurso</span>'
+    : (m.vencimento && daysBetween(hoje, m.vencimento)<=0) ? '<span class="tag danger">Vencida</span>'
+    : '<span class="tag warn">Pendente</span>';
+  const multasHtml = `
+  <div class="card">
+    <h2>🚨 Multas <span class="spacer"></span><button class="btn sm" onclick="dlgMulta()">+ Registrar multa</button></h2>
+    ${pend.length? `<p class="muted" style="margin-bottom:10px">Pendentes: <strong style="color:var(--danger)">${fmtBRL(pend.reduce((s,m)=>s+(m.valor||0),0))}</strong> (${pend.length} multa(s), ${pend.reduce((s,m)=>s+(m.pontos||0),0)} ponto(s))</p>`:''}
+    ${multas.length===0? '<p class="muted">Nenhuma multa registrada. Consulte nos canais oficiais abaixo e registre aqui as multas encontradas para receber avisos de vencimento (pagas até o vencimento costumam ter 20% de desconto; 40% pelo SNE).</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Pontos</th><th>Vencimento</th><th>Situação</th><th></th></tr>
+      ${multas.map(m=>`
+        <tr>
+          <td>${fmtDate(m.data)}</td>
+          <td>${esc(m.descricao)}${m.condutorId&&nomeCondutor(m.condutorId)?`<div class="muted">👤 ${esc(nomeCondutor(m.condutorId))}</div>`:''}${m.notas?`<div class="muted">${esc(m.notas)}</div>`:''}</td>
+          <td>${fmtBRL(m.valor)}</td>
+          <td>${m.pontos||'—'}</td>
+          <td>${fmtDate(m.vencimento)}</td>
+          <td>${tagMulta(m)}</td>
+          <td class="actions-cell">
+            ${m.status==='pendente'?`<button class="btn sm" onclick="marcarMultaPaga('${m.id}')">Paga ✓</button>`:''}
+            <button class="icon-btn" title="Editar" onclick="dlgMulta('${m.id}')">✏️</button>
+            <button class="icon-btn" title="Excluir" onclick="excluirMulta('${m.id}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>`}
+  </div>`;
+
+  const consultasHtml = `
+  <div class="card">
+    <h2>🔎 Consultas oficiais (gratuitas)</h2>
+    <p class="muted" style="margin-bottom:6px">Os órgãos públicos não oferecem API aberta de multas/débitos — a consulta exige placa + Renavam (e às vezes login gov.br). Use os dados abaixo:</p>
+    <p style="margin-bottom:10px">
+      Placa: <strong>${esc(v.placa||'não cadastrada')}</strong> ${v.placa?`<button class="btn sm sec" onclick="copiar('${esc(v.placa)}')">copiar</button>`:''}
+      &nbsp;·&nbsp; Renavam: <strong>${esc(v.renavam||'não cadastrado')}</strong> ${v.renavam?`<button class="btn sm sec" onclick="copiar('${esc(v.renavam)}')">copiar</button>`:''}
+    </p>
+    <ul style="margin-left:18px; line-height:2">
+      <li><a href="https://www.detran.sp.gov.br/" target="_blank" style="color:var(--accent)">Detran-SP</a> — multas, pontos na CNH e licenciamento</li>
+      <li><a href="https://servicos.sp.gov.br/fcarta/da746eb5-ce18-43ad-84e6-64263f4aa6fd" target="_blank" style="color:var(--accent)">SP Serviços — Débitos e Restrições</a> — multas, IPVA, licenciamento e restrições pelo nº da placa + Renavam</li>
+      <li><a href="https://www.ipva.fazenda.sp.gov.br/ipvanet_consulta/Consulta.aspx" target="_blank" style="color:var(--accent)">Sefaz-SP — Consulta IPVA</a> — valor e débitos de IPVA pelo Renavam</li>
+      <li><a href="https://pixveiculos.fazenda.sp.gov.br/" target="_blank" style="color:var(--accent)">Sefaz-SP — Pagamento via Pix</a> — IPVA, taxas e débitos do veículo</li>
+      <li><a href="https://portalservicos.senatran.serpro.gov.br/" target="_blank" style="color:var(--accent)">SNE — Senatran</a> — adesão dá 40% de desconto em multas</li>
+    </ul>
+  </div>`;
+
+  const lembretes = DB.lembretes.filter(l=>l.vehId===v.id).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  const tagLemb = l => l.feito ? '<span class="tag ok">Feito ✓</span>'
+    : (l.data && daysBetween(hoje,l.data)<=0) ? '<span class="tag danger">Vencido</span>'
+    : (l.data && daysBetween(hoje,l.data)<=DB.settings.avisoDias) ? `<span class="tag warn">Em ${daysBetween(hoje,l.data)} dia(s)</span>`
+    : '<span class="tag ok">Agendado</span>';
+  const lembretesHtml = `
+  <div class="card">
+    <h2>⏰ Lembretes <span class="spacer"></span><button class="btn sm" onclick="dlgLembrete()">+ Novo lembrete</button></h2>
+    ${lembretes.length===0? '<p class="muted">Crie lembretes com data para qualquer compromisso do veículo: vencimento do seguro, revisão agendada, vistoria, parcela do financiamento... Eles entram nos avisos automáticos.</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Data</th><th>Lembrete</th><th>Situação</th><th></th></tr>
+      ${lembretes.map(l=>`
+        <tr>
+          <td>${fmtDate(l.data)}</td>
+          <td>${esc(l.titulo)}${l.notas?`<div class="muted">${esc(l.notas)}</div>`:''}</td>
+          <td>${tagLemb(l)}</td>
+          <td class="actions-cell">
+            ${!l.feito?`<button class="btn sm" onclick="concluirLembrete('${l.id}')">Feito ✓</button>`:''}
+            <button class="icon-btn" title="Excluir" onclick="excluirLembrete('${l.id}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>`}
+  </div>`;
+  return bannerDocs(v) + (f!=null? docsHtml : semPlaca) + multasHtml + lembretesHtml + consultasHtml;
+}
+function dlgLembrete(){
+  openDialog(`
+    <h3>Novo lembrete — ${esc(curVeh().nome)}</h3>
+    <form onsubmit="salvarLembrete(event)">
+      <div class="field"><label>O que lembrar?</label><input id="leTitulo" required placeholder="Ex.: Renovar seguro Porto"></div>
+      <div class="field"><label>Data</label><input type="date" id="leData" required></div>
+      <div class="field"><label>Observações — opcional</label><textarea id="leNotas" rows="2"></textarea></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Salvar</button>
+      </div>
+    </form>`);
+}
+function salvarLembrete(ev){
+  ev.preventDefault();
+  DB.lembretes.push({
+    id:uid(), vehId:curVeh().id,
+    titulo: document.getElementById('leTitulo').value.trim(),
+    data: document.getElementById('leData').value,
+    notas: document.getElementById('leNotas').value.trim(),
+    feito: false
+  });
+  save(); closeDialog(); render();
+}
+function concluirLembrete(id){ const l = DB.lembretes.find(x=>x.id===id); if(l){ l.feito=true; save(); render(); } }
+function excluirLembrete(id){
+  if(!confirm('Excluir este lembrete?')) return;
+  DB.lembretes = DB.lembretes.filter(l=>l.id!==id); save(); render();
+}
+function setModoIpva(modo){ const st = ipvaState(curVeh().id, new Date().getFullYear()); st.modo = modo; st.pagos = []; save(); render(); }
+function setValorIpva(val){ const st = ipvaState(curVeh().id, new Date().getFullYear()); st.valor = val? Number(val): null; save(); }
+function togglePagoIpva(i){ const st = ipvaState(curVeh().id, new Date().getFullYear()); st.pagos[i] = !st.pagos[i]; save(); render(); }
+function toggleLicPago(){ const st = licState(curVeh().id, new Date().getFullYear()); st.pago = !st.pago; save(); render(); }
+function copiar(txt){ navigator.clipboard && navigator.clipboard.writeText(txt); }
+
+function dlgMulta(id){
+  const m = id ? DB.multas.find(x=>x.id===id) : null;
+  openDialog(`
+    <h3>${m?'Editar':'Registrar'} multa</h3>
+    <form onsubmit="salvarMulta(event,'${id||''}')">
+      <div class="field"><label>Descrição da infração</label><input id="muDesc" required value="${m?esc(m.descricao):''}" placeholder="Ex.: Excesso de velocidade até 20% — Rod. Castello Branco km 32"></div>
+      <div class="row">
+        <div class="field"><label>Data da infração</label><input type="date" id="muData" value="${m?m.data:todayISO()}" required></div>
+        <div class="field"><label>Vencimento do pagamento</label><input type="date" id="muVenc" value="${m&&m.vencimento?m.vencimento:''}"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Valor (R$)</label><input type="number" id="muValor" min="0" step="0.01" value="${m?(m.valor||''):''}"></div>
+        <div class="field"><label>Pontos na CNH</label><input type="number" id="muPontos" min="0" max="7" value="${m?(m.pontos||''):''}"></div>
+        <div class="field"><label>Situação</label>
+          <select id="muStatus">
+            <option value="pendente" ${m&&m.status==='pendente'?'selected':''}>Pendente</option>
+            <option value="paga" ${m&&m.status==='paga'?'selected':''}>Paga</option>
+            <option value="recurso" ${m&&m.status==='recurso'?'selected':''}>Em recurso</option>
+          </select>
+        </div>
+      </div>
+      ${DB.drivers.length? `<div class="field"><label>Condutor responsável (indicação)</label>
+        <select id="muCond"><option value="">Não informado</option>${DB.drivers.map(d=>`<option value="${d.id}" ${m&&m.condutorId===d.id?'selected':''}>${esc(d.nome)}</option>`).join('')}</select>
+      </div>`:''}
+      <div class="field"><label>Observações — opcional</label><textarea id="muNotas" rows="2">${m?esc(m.notas||''):''}</textarea></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Salvar</button>
+      </div>
+    </form>`);
+}
+function salvarMulta(ev, id){
+  ev.preventDefault();
+  const dados = {
+    descricao: document.getElementById('muDesc').value.trim(),
+    data: document.getElementById('muData').value,
+    vencimento: document.getElementById('muVenc').value || null,
+    valor: document.getElementById('muValor').value ? Number(document.getElementById('muValor').value) : null,
+    pontos: document.getElementById('muPontos').value ? Number(document.getElementById('muPontos').value) : null,
+    status: document.getElementById('muStatus').value,
+    notas: document.getElementById('muNotas').value.trim(),
+    condutorId: document.getElementById('muCond') && document.getElementById('muCond').value ? document.getElementById('muCond').value : null
+  };
+  if(id){ Object.assign(DB.multas.find(x=>x.id===id), dados); }
+  else { DB.multas.push(Object.assign({id:uid(), vehId:curVeh().id}, dados)); }
+  save(); closeDialog(); render();
+}
+function marcarMultaPaga(id){
+  const m = DB.multas.find(x=>x.id===id); if(!m) return;
+  m.status = 'paga'; save(); render();
+}
+function excluirMulta(id){
+  if(!confirm('Excluir esta multa?')) return;
+  DB.multas = DB.multas.filter(m=>m.id!==id); save(); render();
+}
+
+/* ============ ABA: DESPESAS ============ */
+const CATEGORIAS_DESPESA = ['Seguro','Financiamento/parcela','Pedágio','Estacionamento','Lavagem','Acessórios/peças','Documentação/taxas','Outros'];
+function renderDespesas(){
+  const v = curVeh(); if(!v) return '';
+  const desp = DB.expenses.filter(e=>e.vehId===v.id).sort((a,b)=>b.data.localeCompare(a.data));
+  const mes = todayISO().slice(0,7);
+  const totalMes = desp.filter(e=>e.data.slice(0,7)===mes).reduce((s,e)=>s+e.valor,0);
+  const total = desp.reduce((s,e)=>s+e.valor,0);
+  return `
+  <div class="card">
+    <h2>💸 Nova despesa</h2>
+    <p class="muted" style="margin-bottom:10px">Registre aqui tudo que não é combustível nem manutenção: seguro, financiamento, pedágio, estacionamento, lavagem... Assim o custo por km nos Relatórios reflete o gasto real do veículo.</p>
+    <form onsubmit="salvarDespesa(event)">
+      <div class="row">
+        <div class="field"><label>Data</label><input type="date" id="dData" value="${todayISO()}" required></div>
+        <div class="field"><label>Categoria</label>
+          <select id="dCat">${CATEGORIAS_DESPESA.map(c=>`<option>${c}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Valor (R$)</label><input type="number" id="dValor" min="0.01" step="0.01" required></div>
+      </div>
+      <div class="field"><label>Descrição — opcional</label><input id="dDesc" placeholder="Ex.: Parcela 12/48 do seguro"></div>
+      <button class="btn" type="submit">Registrar despesa</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>📜 Despesas de ${esc(v.nome)}</h2>
+    ${desp.length===0 ? '<p class="muted">Nenhuma despesa registrada ainda.</p>' : `
+    <p class="muted" style="margin-bottom:10px">Neste mês: <strong style="color:var(--text)">${fmtBRL(totalMes)}</strong> · Total registrado: <strong style="color:var(--text)">${fmtBRL(total)}</strong></p>
+    <div class="table-wrap"><table>
+      <tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th></th></tr>
+      ${desp.map(e=>`
+        <tr>
+          <td>${fmtDate(e.data)}</td>
+          <td>${esc(e.categoria)}</td>
+          <td class="muted">${esc(e.descricao||'')}</td>
+          <td>${fmtBRL(e.valor)}</td>
+          <td class="actions-cell"><button class="icon-btn" title="Excluir" onclick="excluirDespesa('${e.id}')">🗑️</button></td>
+        </tr>`).join('')}
+    </table></div>`}
+  </div>`;
+}
+function salvarDespesa(ev){
+  ev.preventDefault();
+  DB.expenses.push({
+    id:uid(), vehId:curVeh().id,
+    data: document.getElementById('dData').value,
+    categoria: document.getElementById('dCat').value,
+    descricao: document.getElementById('dDesc').value.trim(),
+    valor: Number(document.getElementById('dValor').value)
+  });
+  save(); render();
+}
+function excluirDespesa(id){
+  if(!confirm('Excluir esta despesa?')) return;
+  DB.expenses = DB.expenses.filter(e=>e.id!==id); save(); render();
+}
+
+/* ============ ABA: CHECKLIST DE VISTORIA ============ */
+const ITENS_VISTORIA = ['Pneus (estado e calibragem)','Estepe','Nível de óleo do motor','Água do radiador / arrefecimento','Fluido de freio','Luzes, setas e faróis','Freios','Palhetas e para-brisa','Buzina','Cintos de segurança','Documento (CRLV) no veículo','Triângulo, macaco e chave de roda','Lataria e retrovisores'];
+function ultimaVistoria(vehId){
+  const vs = DB.vistorias.filter(x=>x.vehId===vehId).sort((a,b)=>b.data.localeCompare(a.data));
+  return vs[0] || null;
+}
+function renderChecklist(){
+  const v = curVeh(); if(!v) return '';
+  const vs = DB.vistorias.filter(x=>x.vehId===v.id).sort((a,b)=>b.data.localeCompare(a.data));
+  const ult = vs[0];
+  let resumoUlt = '';
+  if(ult){
+    const reprovados = ult.itens.filter(i=>!i.ok);
+    resumoUlt = `
+    <div class="card">
+      <h2>📋 Última vistoria — ${fmtDate(ult.data)} ${ult.km?'· '+fmtKm(ult.km):''} ${ult.condutorId&&nomeCondutor(ult.condutorId)?'· '+esc(nomeCondutor(ult.condutorId)):''}</h2>
+      ${reprovados.length===0
+        ? '<p><span class="tag ok">✔ Todos os '+ult.itens.length+' itens aprovados</span></p>'
+        : `<p style="margin-bottom:8px"><span class="tag danger">${reprovados.length} item(ns) com problema</span></p>
+           <ul style="margin-left:18px">${reprovados.map(i=>`<li>${esc(i.nome)}</li>`).join('')}</ul>`}
+      ${ult.notas? `<p class="muted" style="margin-top:8px">Obs.: ${esc(ult.notas)}</p>`:''}
+    </div>`;
+  }
+  return resumoUlt + `
+  <div class="card">
+    <h2>✅ Vistorias de ${esc(v.nome)} <span class="spacer"></span><button class="btn sm" onclick="dlgVistoria()">+ Nova vistoria</button></h2>
+    ${vs.length===0 ? '<p class="muted">Nenhuma vistoria registrada. Faça vistorias periódicas (semanal ou antes de viagens) — problemas detectados cedo evitam manutenção corretiva, que custa muito mais.</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Data</th><th>Km</th><th>Condutor</th><th>Resultado</th><th></th></tr>
+      ${vs.map(x=>{
+        const rep = x.itens.filter(i=>!i.ok).length;
+        return `<tr>
+          <td>${fmtDate(x.data)}</td>
+          <td>${x.km? fmtKm(x.km):'—'}</td>
+          <td>${x.condutorId&&nomeCondutor(x.condutorId)? esc(nomeCondutor(x.condutorId)):'—'}</td>
+          <td>${rep? `<span class="tag danger">${rep} problema(s)</span>` : '<span class="tag ok">Aprovada</span>'}</td>
+          <td class="actions-cell">
+            <button class="btn sm sec" onclick="verVistoria('${x.id}')">Detalhes</button>
+            <button class="icon-btn" title="Excluir" onclick="excluirVistoria('${x.id}')">🗑️</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </table></div>`}
+  </div>`;
+}
+function dlgVistoria(){
+  const v = curVeh();
+  openDialog(`
+    <h3>Nova vistoria — ${esc(v.nome)}</h3>
+    <form onsubmit="salvarVistoria(event)">
+      <div class="row">
+        <div class="field"><label>Data</label><input type="date" id="viData" value="${todayISO()}" required></div>
+        <div class="field"><label>Km</label><input type="number" id="viKm" min="0" value="${v.kmAtual||''}"></div>
+      </div>
+      ${DB.drivers.length? `<div class="field"><label>Condutor</label>
+        <select id="viCond"><option value="">—</option>${DB.drivers.map(d=>`<option value="${d.id}">${esc(d.nome)}</option>`).join('')}</select></div>`:''}
+      <p class="muted" style="margin-bottom:8px">Desmarque os itens com problema:</p>
+      <div style="max-height:260px; overflow-y:auto; margin-bottom:10px">
+        ${ITENS_VISTORIA.map((item,i)=>`
+          <label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;border-bottom:1px solid var(--border)">
+            <input type="checkbox" class="vi-item" data-nome="${esc(item)}" checked style="width:auto"> ${esc(item)}
+          </label>`).join('')}
+      </div>
+      <div class="field"><label>Observações — opcional</label><textarea id="viNotas" rows="2" placeholder="Ex.: pneu dianteiro direito gasto, agendar troca"></textarea></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Salvar vistoria</button>
+      </div>
+    </form>`);
+}
+function salvarVistoria(ev){
+  ev.preventDefault();
+  const v = curVeh();
+  const km = document.getElementById('viKm').value ? Number(document.getElementById('viKm').value) : null;
+  const data = document.getElementById('viData').value;
+  const condEl = document.getElementById('viCond');
+  DB.vistorias.push({
+    id:uid(), vehId:v.id, data, km,
+    condutorId: condEl && condEl.value ? condEl.value : null,
+    itens: Array.from(document.querySelectorAll('.vi-item')).map(cb=>({nome:cb.dataset.nome, ok:cb.checked})),
+    notas: document.getElementById('viNotas').value.trim()
+  });
+  if(km && km > (v.kmAtual||0)){ v.kmAtual = km; v.kmData = data; }
+  save(); closeDialog(); render();
+}
+function verVistoria(id){
+  const x = DB.vistorias.find(v=>v.id===id); if(!x) return;
+  openDialog(`
+    <h3>Vistoria de ${fmtDate(x.data)}</h3>
+    <div style="max-height:320px; overflow-y:auto">
+      ${x.itens.map(i=>`<p style="padding:4px 0;border-bottom:1px solid var(--border)">${i.ok?'✅':'❌'} ${esc(i.nome)}</p>`).join('')}
+    </div>
+    ${x.notas? `<p class="muted" style="margin-top:8px">Obs.: ${esc(x.notas)}</p>`:''}
+    <div class="dialog-actions"><button class="btn sec" onclick="closeDialog()">Fechar</button></div>`);
+}
+function excluirVistoria(id){
+  if(!confirm('Excluir esta vistoria?')) return;
+  DB.vistorias = DB.vistorias.filter(v=>v.id!==id); save(); render();
+}
+function bannerVistoria(v){
+  const ult = ultimaVistoria(v.id);
+  if(!ult) return '';
+  const rep = ult.itens.filter(i=>!i.ok);
+  if(!rep.length) return '';
+  return `<div class="alert-banner warn"><span style="font-size:1.3rem">📋</span><div>
+    <strong>Vistoria de ${fmtDate(ult.data)} apontou ${rep.length} problema(s):</strong>
+    <ul>${rep.map(i=>`<li>${esc(i.nome)}</li>`).join('')}</ul>
+  </div></div>`;
+}
+
+/* ============ ABA: CONDUTORES ============ */
+function renderCondutores(){
+  const hoje = todayISO();
+  const c = alertasCNH();
+  let banner = '';
+  if(c.vencidas.length || c.proximas.length){
+    banner = (c.vencidas.length? `<div class="alert-banner danger"><span style="font-size:1.3rem">🔴</span><div><strong>CNH vencida!</strong><ul>${c.vencidas.map(x=>`<li>${esc(x.nome)}</li>`).join('')}</ul></div></div>`:'')
+           + (c.proximas.length? `<div class="alert-banner warn"><span style="font-size:1.3rem">🟡</span><div><strong>CNH próxima do vencimento:</strong><ul>${c.proximas.map(x=>`<li>${esc(x.nome)}</li>`).join('')}</ul></div></div>`:'');
+  }
+  const tagCNH = d => {
+    if(!d.validade) return '<span class="muted">—</span>';
+    const dias = daysBetween(hoje, d.validade);
+    if(dias<=0) return '<span class="tag danger">Vencida</span>';
+    if(dias<=30) return `<span class="tag warn">Vence em ${dias}d</span>`;
+    return '<span class="tag ok">Válida</span>';
+  };
+  const tagPontos = p => p>=20? `<span class="tag danger">${p} pts</span>` : p>=10? `<span class="tag warn">${p} pts</span>` : `${p} pts`;
+  return banner + `
+  <div class="card">
+    <h2>👤 Condutores <span class="spacer"></span><button class="btn sm" onclick="dlgCondutor()">+ Novo condutor</button></h2>
+    ${DB.drivers.length===0 ? '<p class="muted">Cadastre os condutores para: receber aviso de <strong>CNH vencendo</strong> (30 dias antes), vincular multas ao responsável (indicação de condutor) e acompanhar a <strong>pontuação de cada um</strong> nos últimos 12 meses.</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Nome</th><th>CNH</th><th>Categoria</th><th>Validade</th><th>Situação</th><th>Pontos (12m)</th><th>Multas</th><th></th></tr>
+      ${DB.drivers.map(d=>{
+        const multas = DB.multas.filter(m=>m.condutorId===d.id);
+        return `<tr>
+          <td><strong>${esc(d.nome)}</strong>${d.telefone?`<div class="muted">${esc(d.telefone)}</div>`:''}</td>
+          <td class="muted">${esc(d.cnh||'—')}</td>
+          <td>${esc(d.categoria||'—')}</td>
+          <td>${d.validade? fmtDate(d.validade):'—'}</td>
+          <td>${tagCNH(d)}</td>
+          <td>${tagPontos(pontosCondutor(d.id))}</td>
+          <td>${multas.length? multas.length+' ('+fmtBRL(multas.reduce((s,m)=>s+(m.valor||0),0))+')' : '—'}</td>
+          <td class="actions-cell">
+            <button class="icon-btn" title="Editar" onclick="dlgCondutor('${d.id}')">✏️</button>
+            <button class="icon-btn" title="Excluir" onclick="excluirCondutor('${d.id}')">🗑️</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </table></div>
+    <p class="muted" style="margin-top:10px">⚠️ Suspensão da CNH: 20 pontos (com 2+ infrações gravíssimas), 30 pontos (com 1 gravíssima) ou 40 pontos em 12 meses. Vincule cada multa ao condutor na aba Documentos.</p>`}
+  </div>`;
+}
+function dlgCondutor(id){
+  const d = id ? DB.drivers.find(x=>x.id===id) : null;
+  openDialog(`
+    <h3>${d?'Editar':'Novo'} condutor</h3>
+    <form onsubmit="salvarCondutor(event,'${id||''}')">
+      <div class="field"><label>Nome completo</label><input id="cNome" required value="${d?esc(d.nome):''}"></div>
+      <div class="row">
+        <div class="field"><label>Nº da CNH — opcional</label><input id="cCnh" value="${d?esc(d.cnh||''):''}" maxlength="11"></div>
+        <div class="field"><label>Categoria</label>
+          <select id="cCat">${['','A','B','AB','C','D','E'].map(c=>`<option ${d&&d.categoria===c?'selected':''}>${c}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Validade da CNH</label><input type="date" id="cVal" value="${d&&d.validade?d.validade:''}"></div>
+        <div class="field"><label>Telefone — opcional</label><input id="cTel" value="${d?esc(d.telefone||''):''}"></div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Salvar</button>
+      </div>
+    </form>`);
+}
+function salvarCondutor(ev, id){
+  ev.preventDefault();
+  const dados = {
+    nome: document.getElementById('cNome').value.trim(),
+    cnh: document.getElementById('cCnh').value.trim(),
+    categoria: document.getElementById('cCat').value,
+    validade: document.getElementById('cVal').value || null,
+    telefone: document.getElementById('cTel').value.trim()
+  };
+  if(id){ Object.assign(DB.drivers.find(x=>x.id===id), dados); }
+  else { DB.drivers.push(Object.assign({id:uid()}, dados)); }
+  save(); closeDialog(); render();
+}
+function excluirCondutor(id){
+  if(!confirm('Excluir este condutor? As multas vinculadas a ele ficarão sem condutor.')) return;
+  DB.drivers = DB.drivers.filter(d=>d.id!==id);
+  DB.multas.forEach(m=>{ if(m.condutorId===id) m.condutorId=null; });
+  DB.vistorias.forEach(v=>{ if(v.condutorId===id) v.condutorId=null; });
+  DB.fuel.forEach(f=>{ if(f.condutorId===id) f.condutorId=null; });
+  save(); render();
+}
+
+/* ============ ABA: RELATÓRIOS ============ */
+function periodoDatas(p){
+  const hoje = todayISO();
+  if(p==='mes') return {ini: hoje.slice(0,7)+'-01', fim: hoje};
+  if(p==='ano') return {ini: hoje.slice(0,4)+'-01-01', fim: hoje};
+  if(p==='12m') return {ini: addMonths(hoje,-12), fim: hoje};
+  return {ini:'0000-01-01', fim:'9999-12-31'};
+}
+let periodoRelatorio = 'mes';
+function setPeriodoRelatorio(p){ periodoRelatorio = p; render(); }
+function kmRodadoPeriodo(vehId, ini, fim){
+  const pts = [];
+  for(const f of DB.fuel.filter(f=>f.vehId===vehId && f.data>=ini && f.data<=fim)) pts.push(f.km);
+  for(const h of DB.history.filter(h=>h.vehId===vehId && h.km && h.data>=ini && h.data<=fim)) pts.push(h.km);
+  for(const x of DB.vistorias.filter(x=>x.vehId===vehId && x.km && x.data>=ini && x.data<=fim)) pts.push(x.km);
+  if(pts.length<2) return null;
+  return Math.max(...pts) - Math.min(...pts);
+}
+function renderRelatorios(){
+  const {ini, fim} = periodoDatas(periodoRelatorio);
+  const nomePeriodo = {mes:'Este mês', ano:'Este ano', '12m':'Últimos 12 meses', tudo:'Todo o período'}[periodoRelatorio];
+  const noP = (arr, campo='data') => arr.filter(x=>x[campo]>=ini && x[campo]<=fim);
+  let totKm=0, totComb=0, totManut=0, totDesp=0, totMultas=0, totLitros=0;
+  const linhas = DB.vehicles.map(v=>{
+    const fuel = noP(DB.fuel.filter(f=>f.vehId===v.id));
+    const comb = fuel.reduce((s,f)=>s+f.valorTotal,0);
+    const litros = fuel.reduce((s,f)=>s+f.litros,0);
+    const manut = noP(DB.history.filter(h=>h.vehId===v.id)).reduce((s,h)=>s+(h.custo||0),0);
+    const desp = noP(DB.expenses.filter(e=>e.vehId===v.id)).reduce((s,e)=>s+e.valor,0);
+    const multas = noP(DB.multas.filter(m=>m.vehId===v.id)).reduce((s,m)=>s+(m.valor||0),0);
+    const km = kmRodadoPeriodo(v.id, ini, fim);
+    const total = comb+manut+desp+multas;
+    totKm += km||0; totComb += comb; totManut += manut; totDesp += desp; totMultas += multas; totLitros += litros;
+    return {v, km, comb, manut, desp, multas, total, custoKm: (km&&total)? total/km : null};
+  });
+  const totGeral = totComb+totManut+totDesp+totMultas;
+  // gastos por categoria
+  const cats = [];
+  if(totComb) cats.push({nome:'⛽ Combustível', val:totComb});
+  if(totManut) cats.push({nome:'🔧 Manutenção', val:totManut});
+  if(totMultas) cats.push({nome:'🚨 Multas', val:totMultas});
+  for(const c of CATEGORIAS_DESPESA){
+    const val = noP(DB.expenses).filter(e=>e.categoria===c).reduce((s,e)=>s+e.valor,0);
+    if(val) cats.push({nome:'💸 '+c, val});
+  }
+  cats.sort((a,b)=>b.val-a.val);
+  // multas por condutor
+  const multasPeriodo = noP(DB.multas);
+  const porCondutor = DB.drivers.map(d=>{
+    const ms = multasPeriodo.filter(m=>m.condutorId===d.id);
+    return {nome:d.nome, qtd:ms.length, valor:ms.reduce((s,m)=>s+(m.valor||0),0), pontos:ms.reduce((s,m)=>s+(m.pontos||0),0)};
+  }).filter(x=>x.qtd>0).sort((a,b)=>b.valor-a.valor);
+  const semCondutor = multasPeriodo.filter(m=>!m.condutorId).length;
+
+  return `
+  <div class="card no-print">
+    <h2>📈 Relatórios
+      <span class="spacer"></span>
+      <button class="btn sm sec" onclick="exportarCSV()">⬇️ Exportar CSV (Excel)</button>
+      <button class="btn sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </h2>
+    <div class="row">
+      ${['mes','ano','12m','tudo'].map(p=>`<button class="btn sm ${periodoRelatorio===p?'':'sec'}" onclick="setPeriodoRelatorio('${p}')">${{mes:'Este mês',ano:'Este ano','12m':'12 meses',tudo:'Tudo'}[p]}</button>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Resumo — ${nomePeriodo}</h2>
+    <div class="grid cols-4">
+      <div class="stat"><div class="val">${fmtBRL(totGeral)}</div><div class="lbl">Custo total da frota</div></div>
+      <div class="stat"><div class="val">${totKm? fmtKm(totKm):'—'}</div><div class="lbl">Km rodados</div></div>
+      <div class="stat"><div class="val">${(totKm&&totGeral)? fmtBRL(totGeral/totKm):'—'}</div><div class="lbl">Custo por km (tudo incluído)</div></div>
+      <div class="stat"><div class="val">${totLitros? fmtNum(totLitros,0)+' l':'—'}</div><div class="lbl">Combustível consumido</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Custos por veículo — ${nomePeriodo}</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Veículo</th><th>Km rodados</th><th>Combustível</th><th>Manutenção</th><th>Despesas</th><th>Multas</th><th>Total</th><th>R$/km</th></tr>
+      ${linhas.map(l=>`
+        <tr>
+          <td><strong>${esc(l.v.nome)}</strong></td>
+          <td>${l.km? fmtKm(l.km):'—'}</td>
+          <td>${fmtBRL(l.comb)}</td>
+          <td>${fmtBRL(l.manut)}</td>
+          <td>${fmtBRL(l.desp)}</td>
+          <td>${fmtBRL(l.multas)}</td>
+          <td><strong>${fmtBRL(l.total)}</strong></td>
+          <td>${l.custoKm? fmtBRL(l.custoKm):'—'}</td>
+        </tr>`).join('')}
+      <tr style="border-top:2px solid var(--accent)">
+        <td><strong>TOTAL</strong></td>
+        <td>${totKm? fmtKm(totKm):'—'}</td>
+        <td>${fmtBRL(totComb)}</td>
+        <td>${fmtBRL(totManut)}</td>
+        <td>${fmtBRL(totDesp)}</td>
+        <td>${fmtBRL(totMultas)}</td>
+        <td><strong>${fmtBRL(totGeral)}</strong></td>
+        <td>${(totKm&&totGeral)? fmtBRL(totGeral/totKm):'—'}</td>
+      </tr>
+    </table></div>
+    <p class="muted" style="margin-top:8px">Km rodados = diferença entre a menor e a maior quilometragem registrada no período (abastecimentos, manutenções e vistorias). Registre km com frequência para relatórios precisos.</p>
+  </div>
+  <div class="card">
+    <h2>Gastos por categoria — ${nomePeriodo}</h2>
+    ${cats.length===0? '<p class="muted">Sem gastos no período.</p>' : `
+    <div class="table-wrap"><table>
+      ${cats.map(c=>`<tr><td>${c.nome}</td><td style="text-align:right">${fmtBRL(c.val)}</td><td style="text-align:right" class="muted">${fmtNum(c.val/totGeral*100,0)}%</td></tr>`).join('')}
+    </table></div>`}
+  </div>
+  <div class="card">
+    <h2>Multas por condutor — ${nomePeriodo}</h2>
+    ${porCondutor.length===0? '<p class="muted">Nenhuma multa vinculada a condutores no período.'+(semCondutor?' ('+semCondutor+' multa(s) sem condutor informado — vincule na aba Documentos ✏️.)':'')+'</p>' : `
+    <div class="table-wrap"><table>
+      <tr><th>Condutor</th><th>Multas</th><th>Valor</th><th>Pontos</th></tr>
+      ${porCondutor.map(c=>`<tr><td>${esc(c.nome)}</td><td>${c.qtd}</td><td>${fmtBRL(c.valor)}</td><td>${c.pontos}</td></tr>`).join('')}
+    </table></div>
+    ${semCondutor? `<p class="muted" style="margin-top:8px">${semCondutor} multa(s) do período sem condutor informado.</p>`:''}`}
+  </div>`;
+}
+function exportarCSV(){
+  const nomeVeh = id => { const v=DB.vehicles.find(x=>x.id===id); return v? v.nome : ''; };
+  const num = v => (v==null||isNaN(v))? '' : String(v).replace('.',',');
+  const linhas = [['Data','Veículo','Tipo','Categoria','Descrição','Km','Litros','Valor (R$)','Condutor']];
+  for(const f of DB.fuel) linhas.push([f.data, nomeVeh(f.vehId), 'Abastecimento', f.combustivel||'', f.tanqueCheio?'Tanque cheio':'', f.km, num(f.litros), num(f.valorTotal), nomeCondutor(f.condutorId)||'']);
+  for(const h of DB.history) linhas.push([h.data, nomeVeh(h.vehId), 'Manutenção', '', h.nome+(h.notas?' — '+h.notas:''), h.km||'', '', num(h.custo), '']);
+  for(const e of DB.expenses) linhas.push([e.data, nomeVeh(e.vehId), 'Despesa', e.categoria, e.descricao||'', '', '', num(e.valor), '']);
+  for(const m of DB.multas) linhas.push([m.data, nomeVeh(m.vehId), 'Multa ('+m.status+')', '', m.descricao, '', '', num(m.valor), nomeCondutor(m.condutorId)||'']);
+  const header = linhas.shift();
+  linhas.sort((a,b)=> (a[0]||'').localeCompare(b[0]||''));
+  linhas.unshift(header);
+  const csv = '﻿' + linhas.map(l=>l.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gestao-veicular-movimentos-'+todayISO()+'.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ============ ABA: HISTÓRICO ============ */
+function renderHistorico(){
+  const v = curVeh(); if(!v) return '';
+  const hist = vehHistory(v.id);
+  const total = hist.reduce((s,h)=>s+(h.custo||0),0);
+  return `
+  <div class="card">
+    <h2>📋 Histórico de manutenções
+      <span class="spacer"></span>
+      <button class="btn sm" onclick="dlgServicoAvulso()">+ Serviço avulso</button>
+    </h2>
+    ${hist.length===0 ? '<p class="muted">Nenhum serviço registrado ainda. Registre manutenções feitas na aba Manutenções, ou adicione um serviço avulso (ex.: conserto, revisão).</p>' : `
+    <p class="muted" style="margin-bottom:10px">Total gasto em manutenção: <strong style="color:var(--text)">${fmtBRL(total)}</strong></p>
+    <div class="table-wrap"><table>
+      <tr><th>Data</th><th>Serviço</th><th>Km</th><th>Custo</th><th>Obs.</th><th></th></tr>
+      ${hist.map(h=>`
+        <tr>
+          <td>${fmtDate(h.data)}</td>
+          <td>${esc(h.nome)}</td>
+          <td>${fmtKm(h.km)}</td>
+          <td>${fmtBRL(h.custo||0)}</td>
+          <td class="muted">${esc(h.notas||'')}</td>
+          <td class="actions-cell"><button class="icon-btn" title="Excluir" onclick="excluirHistorico('${h.id}')">🗑️</button></td>
+        </tr>`).join('')}
+    </table></div>`}
+  </div>`;
+}
+function dlgServicoAvulso(){
+  const v = curVeh();
+  openDialog(`
+    <h3>Registrar serviço avulso</h3>
+    <form onsubmit="salvarServicoAvulso(event)">
+      <div class="field"><label>Descrição do serviço</label><input id="aNome" required placeholder="Ex.: Troca da embreagem"></div>
+      <div class="row">
+        <div class="field"><label>Data</label><input type="date" id="aData" value="${todayISO()}" required></div>
+        <div class="field"><label>Km</label><input type="number" id="aKm" min="0" value="${v.kmAtual||''}"></div>
+      </div>
+      <div class="field"><label>Custo (R$)</label><input type="number" id="aCusto" min="0" step="0.01"></div>
+      <div class="field"><label>Observações</label><textarea id="aNotas" rows="2"></textarea></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Salvar</button>
+      </div>
+    </form>`);
+}
+function salvarServicoAvulso(ev){
+  ev.preventDefault();
+  const v = curVeh();
+  const km = document.getElementById('aKm').value ? Number(document.getElementById('aKm').value) : null;
+  const data = document.getElementById('aData').value;
+  DB.history.push({
+    id:uid(), vehId:v.id,
+    nome: document.getElementById('aNome').value.trim(),
+    data, km,
+    custo: document.getElementById('aCusto').value ? Number(document.getElementById('aCusto').value) : 0,
+    notas: document.getElementById('aNotas').value.trim()
+  });
+  if(km && km > (v.kmAtual||0)){ v.kmAtual = km; v.kmData = data; }
+  save(); closeDialog(); render();
+}
+function excluirHistorico(id){
+  if(!confirm('Excluir este registro do histórico?')) return;
+  DB.history = DB.history.filter(h=>h.id!==id); save(); render();
+}
+
+/* ============ ABA: VEÍCULOS ============ */
+function renderVeiculos(){
+  return `
+  <div class="card">
+    <h2>🚙 Meus veículos <span class="spacer"></span><button class="btn sm" onclick="dlgVeiculo()">+ Novo veículo</button></h2>
+    <div class="table-wrap"><table>
+      <tr><th>Veículo</th><th>Placa</th><th>Ano</th><th>Km atual</th><th></th></tr>
+      ${DB.vehicles.map(v=>`
+        <tr>
+          <td><strong>${esc(v.nome)}</strong>${v.marcaModelo?`<div class="muted">${esc(v.marcaModelo)}</div>`:''}</td>
+          <td>${esc(v.placa||'—')}</td>
+          <td>${esc(v.ano||'—')}</td>
+          <td>${fmtKm(v.kmAtual)}</td>
+          <td class="actions-cell">
+            <button class="icon-btn" title="Editar" onclick="dlgVeiculo('${v.id}')">✏️</button>
+            <button class="icon-btn" title="Excluir" onclick="excluirVeiculo('${v.id}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>
+  </div>`;
+}
+function dlgVeiculo(id){
+  const v = id ? DB.vehicles.find(x=>x.id===id) : null;
+  openDialog(`
+    <h3>${v?'Editar':'Cadastrar'} veículo</h3>
+    <form onsubmit="salvarVeiculo(event,'${id||''}')">
+      <div class="field"><label>Apelido do veículo</label><input id="vNome" required value="${v?esc(v.nome):''}" placeholder="Ex.: Meu Onix"></div>
+      <div class="field"><label>Marca / modelo</label><input id="vModelo" value="${v?esc(v.marcaModelo||''):''}" placeholder="Ex.: Chevrolet Onix 1.0 LT"></div>
+      <div class="row">
+        <div class="field"><label>Placa</label><input id="vPlaca" value="${v?esc(v.placa||''):''}" placeholder="ABC1D23" maxlength="8"></div>
+        <div class="field"><label>Ano</label><input type="number" id="vAno" min="1950" max="2100" value="${v?(v.ano||''):''}"></div>
+      </div>
+      <div class="field"><label>Renavam — usado nas consultas de multas/IPVA (opcional)</label><input id="vRenavam" value="${v?esc(v.renavam||''):''}" placeholder="11 dígitos" maxlength="11"></div>
+      <div class="field"><label>Rodízio municipal</label>
+        <select id="vRodizio">
+          <option value="sp" ${!v||v.rodizio===undefined||v.rodizio==='sp'?'selected':''}>São Paulo (capital) — pelo final da placa</option>
+          <option value="nenhum" ${v&&v.rodizio==='nenhum'?'selected':''}>Não se aplica / não circula em área de rodízio</option>
+          <option value="1" ${v&&v.rodizio==='1'?'selected':''}>Outra cidade — dia fixo: segunda-feira</option>
+          <option value="2" ${v&&v.rodizio==='2'?'selected':''}>Outra cidade — dia fixo: terça-feira</option>
+          <option value="3" ${v&&v.rodizio==='3'?'selected':''}>Outra cidade — dia fixo: quarta-feira</option>
+          <option value="4" ${v&&v.rodizio==='4'?'selected':''}>Outra cidade — dia fixo: quinta-feira</option>
+          <option value="5" ${v&&v.rodizio==='5'?'selected':''}>Outra cidade — dia fixo: sexta-feira</option>
+        </select>
+      </div>
+      <div class="field"><label>Quilometragem atual</label><input type="number" id="vKm" min="0" required value="${v?(v.kmAtual||0):''}"></div>
+      ${!v? `<div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="vPlano" checked style="width:auto"> Aplicar plano de manutenção padrão (óleo, filtros, pneus, fluidos...)
+      </label></div>`:''}
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Salvar</button>
+      </div>
+    </form>`);
+}
+function salvarVeiculo(ev, id){
+  ev.preventDefault();
+  const dados = {
+    nome: document.getElementById('vNome').value.trim(),
+    marcaModelo: document.getElementById('vModelo').value.trim(),
+    placa: document.getElementById('vPlaca').value.trim().toUpperCase(),
+    renavam: document.getElementById('vRenavam').value.trim(),
+    rodizio: document.getElementById('vRodizio').value,
+    ano: document.getElementById('vAno').value || null,
+    kmAtual: Number(document.getElementById('vKm').value)
+  };
+  if(id){
+    Object.assign(DB.vehicles.find(x=>x.id===id), dados);
+  } else {
+    const nv = Object.assign({id:uid(), kmData:todayISO()}, dados);
+    DB.vehicles.push(nv);
+    DB.settings.currentVehId = nv.id;
+    if(document.getElementById('vPlano') && document.getElementById('vPlano').checked){
+      const hoje = todayISO();
+      for(const p of DEFAULT_PLAN){
+        DB.maint.push({id:uid(), vehId:nv.id, nome:p.nome, intervaloKm:p.intervaloKm, intervaloMeses:p.intervaloMeses, ultimaKm: p.intervaloKm? nv.kmAtual : null, ultimaData: hoje});
+      }
+      setTimeout(()=>alert('Veículo cadastrado com plano de manutenção padrão!\n\nImportante: o sistema assumiu que tudo está em dia HOJE. Vá na aba Manutenções e edite (✏️) cada item para informar quando cada serviço foi feito de verdade.'), 200);
+    }
+  }
+  save(); closeDialog(); render();
+}
+function excluirVeiculo(id){
+  const v = DB.vehicles.find(x=>x.id===id);
+  if(!confirm(`Excluir o veículo "${v.nome}" e TODOS os seus registros (abastecimentos, manutenções, histórico)? Esta ação não pode ser desfeita.`)) return;
+  DB.vehicles = DB.vehicles.filter(x=>x.id!==id);
+  DB.fuel = DB.fuel.filter(x=>x.vehId!==id);
+  DB.maint = DB.maint.filter(x=>x.vehId!==id);
+  DB.history = DB.history.filter(x=>x.vehId!==id);
+  DB.multas = DB.multas.filter(x=>x.vehId!==id);
+  DB.expenses = DB.expenses.filter(x=>x.vehId!==id);
+  DB.vistorias = DB.vistorias.filter(x=>x.vehId!==id);
+  DB.lembretes = DB.lembretes.filter(x=>x.vehId!==id);
+  delete DB.docState[id];
+  if(DB.settings.currentVehId===id) DB.settings.currentVehId = DB.vehicles[0] ? DB.vehicles[0].id : null;
+  save(); render();
+}
+function dlgAtualizarKm(){
+  const v = curVeh();
+  openDialog(`
+    <h3>Atualizar hodômetro</h3>
+    <form onsubmit="salvarKm(event)">
+      <div class="field"><label>Quilometragem atual de ${esc(v.nome)}</label><input type="number" id="kKm" min="0" required value="${v.kmAtual||''}"></div>
+      <p class="muted">Atualize sempre que possível — isso melhora a precisão dos avisos e da média de rodagem.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn sec" onclick="closeDialog()">Cancelar</button>
+        <button class="btn" type="submit">Atualizar</button>
+      </div>
+    </form>`);
+}
+function salvarKm(ev){
+  ev.preventDefault();
+  const v = curVeh();
+  v.kmAtual = Number(document.getElementById('kKm').value);
+  v.kmData = todayISO();
+  save(); closeDialog(); render();
+}
+
+/* ============ ABA: AJUSTES ============ */
+function renderAjustes(){
+  const s = DB.settings;
+  const notifSuport = 'Notification' in window;
+  const notifPerm = notifSuport ? Notification.permission : 'unsupported';
+  return `
+  <div class="card">
+    <h2>🔔 Avisos</h2>
+    <div class="row">
+      <div class="field"><label>Avisar quando faltarem (km)</label><input type="number" id="sAvisoKm" min="0" value="${s.avisoKm}" onchange="salvarAjustes()"></div>
+      <div class="field"><label>Avisar quando faltarem (dias)</label><input type="number" id="sAvisoDias" min="0" value="${s.avisoDias}" onchange="salvarAjustes()"></div>
+    </div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" id="sNotif" ${s.notif?'checked':''} onchange="toggleNotif(this)" style="width:auto" ${!notifSuport?'disabled':''}>
+      Notificações do navegador ao abrir o app
+    </label>
+    ${notifPerm==='denied'? '<p class="muted">⚠️ As notificações foram bloqueadas no navegador. Libere-as nas configurações do site.</p>':''}
+    ${!notifSuport? '<p class="muted">⚠️ Este navegador não suporta notificações.</p>':''}
+    </div>
+    <p class="muted">Os avisos também aparecem sempre em destaque no Painel e na aba Manutenções (🔴 vencida / 🟡 em breve).</p>
+  </div>
+  <div class="card">
+    <h2>💾 Backup dos dados</h2>
+    <p class="muted" style="margin-bottom:10px">Os dados ficam salvos apenas neste navegador. Exporte um backup periodicamente e guarde o arquivo.</p>
+    <div class="row">
+      <button class="btn" onclick="exportarDados()">⬇️ Exportar backup (JSON)</button>
+      <button class="btn sec" onclick="document.getElementById('importFile').click()">⬆️ Importar backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDados(this)">
+      <button class="btn danger" onclick="apagarTudo()">🗑️ Apagar todos os dados</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>ℹ️ Sobre</h2>
+    <p class="muted">RodaBoa — gestão de frota com controle de abastecimentos, consumo médio, média de rodagem, plano de manutenção (óleo, pneus, fluidos, filtros e mais), IPVA, licenciamento, multas, rodízio municipal, condutores com controle de CNH e pontuação, despesas gerais, checklist de vistoria, lembretes e relatórios de custo por km com exportação para Excel e PDF, com avisos por quilometragem e por prazo. Os vencimentos de IPVA e licenciamento seguem o calendário oficial do Estado de SP (Sefaz-SP/Detran-SP) pelo final da placa. Funciona 100% offline; os dados ficam no seu navegador.</p>
+    <p class="muted" style="margin-top:8px">💡 Dica: no celular, abra este arquivo no navegador e use "Adicionar à tela inicial" para usá-lo como um aplicativo.</p>
+  </div>`;
+}
+function salvarAjustes(){
+  DB.settings.avisoKm = Number(document.getElementById('sAvisoKm').value)||0;
+  DB.settings.avisoDias = Number(document.getElementById('sAvisoDias').value)||0;
+  save(); renderBadge();
+}
+function toggleNotif(cb){
+  if(cb.checked && 'Notification' in window){
+    Notification.requestPermission().then(perm=>{
+      DB.settings.notif = (perm==='granted');
+      save(); render();
+      if(perm==='granted') notificar();
+    });
+  } else {
+    DB.settings.notif = false; save();
+  }
+}
+function exportarDados(){
+  const blob = new Blob([JSON.stringify(DB,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gestao-veicular-backup-'+todayISO()+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importarDados(input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const d = JSON.parse(e.target.result);
+      if(!d.vehicles || !d.settings) throw new Error('formato inválido');
+      if(!confirm('Importar este backup? Os dados atuais serão SUBSTITUÍDOS.')) return;
+      DB = Object.assign(defaultDB(), d);
+      save(); render();
+      alert('Backup importado com sucesso!');
+    }catch(err){ alert('Arquivo inválido: '+err.message); }
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+function apagarTudo(){
+  if(!confirm('Apagar TODOS os dados de TODOS os veículos? Esta ação não pode ser desfeita.')) return;
+  if(!confirm('Tem certeza mesmo? Recomendamos exportar um backup antes.')) return;
+  DB = defaultDB(); save(); render();
+}
+
+/* ============ DIALOG ============ */
+function openDialog(html){
+  const d = document.getElementById('dlg');
+  d.innerHTML = html;
+  d.showModal();
+}
+function closeDialog(){ document.getElementById('dlg').close(); }
+document.getElementById('dlg').addEventListener('click', function(e){
+  if(e.target === this) this.close();
+});
+
+/* ============ DADOS DE DEMONSTRAÇÃO ============ */
+function seedDemo(){
+  if(DB.vehicles.length) return;
+  const D = n => { const d = new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  DB.vehicles.push(
+    {id:'v1', nome:'Fiorino - Entregas', placa:'FDX2A31', renavam:'00845632177', marcaModelo:'Fiat Fiorino 1.4', ano:2022, rodizio:'sp', kmAtual:0, kmData:D(0)},
+    {id:'v2', nome:'Onix - Comercial', placa:'GHT7B58', renavam:'00912345678', marcaModelo:'Chevrolet Onix 1.0 LT', ano:2023, rodizio:'sp', kmAtual:0, kmData:D(0)}
+  );
+  DB.drivers.push(
+    {id:'d1', nome:'Carlos Pereira', cnh:'01234567890', categoria:'B', validade:D(12), telefone:'(11) 98888-1111'},
+    {id:'d2', nome:'Ana Lima', cnh:'09876543210', categoria:'AB', validade:D(700), telefone:'(11) 97777-2222'}
+  );
+  const seedFuel = (vehId, kmIni, kmMes, consumo, precoL, condutorId) => {
+    let km = kmIni;
+    for(let i=16; i>=1; i--){
+      km += Math.round(kmMes/2 * (0.85+Math.random()*0.3));
+      const litros = +(kmMes/2/consumo * (0.9+Math.random()*0.2)).toFixed(2);
+      DB.fuel.push({id:uid(), vehId, data:D(-i*15), km, litros, valorTotal:+(litros*precoL*(0.95+Math.random()*0.1)).toFixed(2), combustivel:'Gasolina', tanqueCheio:true, condutorId});
+    }
+    return km;
+  };
+  const km1 = seedFuel('v1', 38200, 2400, 9.5, 6.1, 'd1');
+  const km2 = seedFuel('v2', 22100, 1400, 12.5, 6.1, 'd2');
+  DB.vehicles[0].kmAtual = km1; DB.vehicles[1].kmAtual = km2;
+  for(const v of DB.vehicles){
+    for(const p of DEFAULT_PLAN){
+      DB.maint.push({id:uid(), vehId:v.id, nome:p.nome, intervaloKm:p.intervaloKm, intervaloMeses:p.intervaloMeses, ultimaKm: p.intervaloKm? v.kmAtual - Math.round(p.intervaloKm*0.5) : null, ultimaData: D(-90)});
+    }
+  }
+  const oleo = DB.maint.find(m=>m.vehId==='v1' && m.nome==='Troca de óleo do motor');
+  oleo.ultimaKm = km1 - 10600; oleo.ultimaData = D(-200);
+  const rodz = DB.maint.find(m=>m.vehId==='v2' && m.nome==='Rodízio de pneus');
+  rodz.ultimaKm = km2 - 9700;
+  DB.history.push(
+    {id:uid(), vehId:'v1', nome:'Troca de óleo do motor', data:D(-200), km:oleo.ultimaKm, custo:289.9, notas:'Óleo 5W30 sintético'},
+    {id:uid(), vehId:'v1', nome:'Alinhamento e balanceamento', data:D(-95), km:km1-4200, custo:180, notas:''},
+    {id:uid(), vehId:'v2', nome:'Filtro de cabine (ar-condicionado)', data:D(-60), km:km2-2800, custo:95.5, notas:''}
+  );
+  for(let i=7;i>=0;i--){
+    DB.expenses.push({id:uid(), vehId:'v1', data:D(-i*30-3), categoria:'Seguro', descricao:'Parcela mensal', valor:212.4});
+    DB.expenses.push({id:uid(), vehId:'v2', data:D(-i*30-5), categoria:'Seguro', descricao:'Parcela mensal', valor:167.9});
+    if(i%2===0) DB.expenses.push({id:uid(), vehId:'v1', data:D(-i*30-10), categoria:'Pedágio', descricao:'', valor:+(40+Math.random()*60).toFixed(2)});
+  }
+  DB.expenses.push({id:uid(), vehId:'v2', data:D(-12), categoria:'Lavagem', descricao:'Lavagem completa', valor:60});
+  DB.multas.push(
+    {id:uid(), vehId:'v1', data:D(-20), descricao:'Excesso de velocidade até 20% - Marginal Tietê', valor:195.23, pontos:4, vencimento:D(7), status:'pendente', condutorId:'d1', notas:''},
+    {id:uid(), vehId:'v2', data:D(-120), descricao:'Estacionar em local proibido', valor:195.23, pontos:5, vencimento:D(-90), status:'paga', condutorId:'d2', notas:'Paga com 20% de desconto'}
+  );
+  DB.vistorias.push({id:uid(), vehId:'v1', data:D(-3), km:km1, condutorId:'d1', itens: ITENS_VISTORIA.map((n,i)=>({nome:n, ok:i!==0})), notas:'Pneu dianteiro direito no limite - trocar'});
+  DB.lembretes.push({id:uid(), vehId:'v1', titulo:'Renovar apólice do seguro', data:D(5), notas:'Cotar 3 seguradoras', feito:false});
+  for(const v of DB.vehicles){
+    const st = ipvaState(v.id, new Date().getFullYear());
+    st.modo='parc'; st.pagos=[true,true,true,true,true]; st.valor = v.id==='v1'? 1240.55 : 980.3;
+  }
+  save();
+}
+/* ============ INICIALIZAÇÃO ============ */
+seedDemo();
+render();
+notificar();
+window.addEventListener('resize', ()=>{ if(currentTab==='painel') desenharGraficos(); });
+</script>
+</body>
+</html>
