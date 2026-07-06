@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RodaBoa — Como instalar e usar</title>
+<style>
+  :root{ --verde:#16a34a; --azul:#0ea5e9; --ink:#0f172a; --cinza:#94a3b8; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif; background:#0f172a; color:#e2e8f0; min-height:100vh; display:flex; flex-direction:column;}
+  header{padding:14px 20px; display:flex; align-items:center; gap:10px;}
+  header .logo{font-weight:800; font-size:1.2rem; color:#fff;}
+  header .logo span{color:#4ade80;}
+  header a{margin-left:auto; color:var(--cinza); text-decoration:none; font-size:.9rem;}
+  header a:hover{color:#fff;}
+  .player{flex:1; display:flex; align-items:center; justify-content:center; padding:16px;}
+  .tela{width:100%; max-width:760px; background:linear-gradient(160deg,#1e293b,#0f172a); border:1px solid #334155; border-radius:18px; padding:40px 36px; min-height:430px; display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5);}
+  .tela .num{position:absolute; top:18px; right:22px; color:#334155; font-size:.85rem; font-weight:700;}
+  .tela .ico{font-size:3.4rem; margin-bottom:14px;}
+  .tela h2{font-size:1.7rem; color:#fff; margin-bottom:16px; line-height:1.25;}
+  .tela ul{list-style:none;}
+  .tela li{padding:9px 0; font-size:1.08rem; color:#cbd5e1; display:flex; gap:10px; align-items:flex-start; opacity:0; transform:translateY(8px); animation:sobe .5s forwards;}
+  .tela li:nth-child(1){animation-delay:.2s} .tela li:nth-child(2){animation-delay:1s} .tela li:nth-child(3){animation-delay:1.8s} .tela li:nth-child(4){animation-delay:2.6s} .tela li:nth-child(5){animation-delay:3.4s}
+  @keyframes sobe{to{opacity:1; transform:none}}
+  .tela .caption{margin-top:22px; padding:12px 16px; background:rgba(22,163,74,.12); border-left:3px solid var(--verde); border-radius:6px; color:#a7f3d0; font-size:.95rem;}
+  .controles{max-width:760px; width:100%; margin:0 auto; padding:0 16px 26px;}
+  .barra{height:6px; background:#1e293b; border-radius:3px; margin-bottom:14px; cursor:pointer;}
+  .barra .prog{height:100%; background:linear-gradient(90deg,var(--verde),var(--azul)); border-radius:3px; width:0%; transition:width .3s;}
+  .botoes{display:flex; gap:10px; align-items:center; justify-content:center;}
+  .botoes button{background:#1e293b; border:1px solid #334155; color:#e2e8f0; border-radius:10px; padding:10px 18px; font-size:1rem; cursor:pointer;}
+  .botoes button:hover{background:#273449;}
+  .botoes button.play{background:var(--verde); border-color:var(--verde); font-weight:700; font-size:1.05rem; padding:10px 26px;}
+  .botoes .passo-info{color:var(--cinza); font-size:.85rem; min-width:64px; text-align:center;}
+  .overlay-inicio{position:absolute; inset:0; background:rgba(15,23,42,.88); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:5; border-radius:18px;}
+  .overlay-inicio .big{font-size:4rem;}
+  .overlay-inicio button{background:var(--verde); color:#fff; border:none; border-radius:12px; padding:16px 36px; font-size:1.2rem; font-weight:800; cursor:pointer;}
+  .overlay-inicio p{color:var(--cinza); font-size:.9rem;}
+  @media(max-width:600px){ .tela{padding:28px 20px; min-height:460px;} .tela h2{font-size:1.3rem;} .tela li{font-size:.98rem;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🛞 Roda<span>Boa</span> · Tutorial</div>
+  <a href="./">← voltar ao site</a>
+</header>
+
+<div class="player">
+  <div class="tela" id="tela">
+    <div class="overlay-inicio" id="overlay">
+      <div class="big">🎬</div>
+      <button onclick="iniciar()">▶ Assistir (3 min)</button>
+      <p>Com narração em português — deixe o som ligado 🔊</p>
+    </div>
+    <div class="num" id="num"></div>
+    <div class="ico" id="ico"></div>
+    <h2 id="titulo"></h2>
+    <ul id="itens"></ul>
+    <div class="caption" id="caption" style="display:none"></div>
+  </div>
+</div>
+
+<div class="controles">
+  <div class="barra" onclick="pular(event)"><div class="prog" id="prog"></div></div>
+  <div class="botoes">
+    <button onclick="anterior()" title="Anterior">⏮</button>
+    <button class="play" id="btnPlay" onclick="togglePlay()">⏸ Pausar</button>
+    <button onclick="proximo()" title="Próximo">⏭</button>
+    <button id="btnSom" onclick="toggleSom()" title="Narração">🔊</button>
+    <span class="passo-info" id="passoInfo"></span>
+  </div>
+</div>
+
+<script>
+const SLIDES = [
+  { ico:'🛞', titulo:'Bem-vindo ao RodaBoa!', dur:9,
+    itens:['📱 Funciona no celular e no computador','🌐 100% offline — seus dados ficam só com você','⏱️ Em 15 minutos sua frota está monitorada'],
+    caption:'Neste tutorial: como instalar e como usar no dia a dia.',
+    fala:'Bem-vindo ao Roda Boa! O aplicativo que deixa sua frota em dia e seus custos sob controle. Neste tutorial você vai aprender a instalar e a usar no dia a dia. Vamos lá!' },
+  { ico:'📲', titulo:'Instalando no celular Android', dur:13,
+    itens:['1️⃣ Abra o arquivo RodaBoa que você recebeu no Chrome','2️⃣ Toque no menu ⋮ (três pontinhos, canto superior)','3️⃣ Toque em "Adicionar à tela inicial"','✅ Pronto: o RodaBoa vira um ícone, como qualquer app'],
+    caption:'Não precisa de Play Store — o app abre direto do ícone.',
+    fala:'Instalar no Android é simples: abra o arquivo do Roda Boa no navegador Chrome, toque no menu de três pontinhos no canto superior, e escolha "Adicionar à tela inicial". Pronto! O Roda Boa vira um ícone na tela do seu celular, como qualquer aplicativo.' },
+  { ico:'🍎', titulo:'Instalando no iPhone e no computador', dur:13,
+    itens:['🍏 iPhone: abra no Safari → botão Compartilhar → "Adicionar à Tela de Início"','💻 Computador: dê dois cliques no arquivo — abre no navegador','⭐ Dica: salve nos favoritos para achar rapidinho'],
+    caption:'O mesmo arquivo funciona em todos os aparelhos.',
+    fala:'No iPhone, abra o arquivo no Safari, toque no botão de compartilhar e escolha "Adicionar à Tela de Início". No computador, é só dar dois cliques no arquivo, que ele abre no navegador. Salve nos favoritos para achar rapidinho.' },
+  { ico:'🚙', titulo:'Passo 1 — Cadastre seus veículos', dur:15,
+    itens:['Toque em "+ Cadastrar veículo"','Informe apelido, placa, Renavam e km atual','✨ O plano de manutenção com 14 itens já vem pronto','🧾 IPVA e licenciamento são calculados sozinhos pela placa'],
+    caption:'Depois, edite cada item de manutenção com a data da última troca real.',
+    fala:'Primeiro passo: cadastre seus veículos. Informe o apelido, a placa, o Renavam e a quilometragem atual. O plano de manutenção com quatorze itens já vem pronto: óleo, filtros, pneus, fluidos e muito mais. E os prazos de IPVA e licenciamento são calculados automaticamente pelo final da placa.' },
+  { ico:'⛽', titulo:'Passo 2 — Registre cada abastecimento', dur:14,
+    itens:['Data, km, litros e valor — leva 20 segundos','✅ Marque "tanque cheio" para calcular o consumo','📊 O app mostra km por litro, custo por km e a média de rodagem'],
+    caption:'Registrando sempre, você enxerga desperdício e problemas no motor.',
+    fala:'Segundo passo: a cada abastecimento, registre a data, a quilometragem, os litros e o valor. Leva vinte segundos. Marcando tanque cheio, o aplicativo calcula o consumo real do veículo, o custo por quilômetro e a média de rodagem por mês.' },
+  { ico:'🔔', titulo:'Os avisos chegam sozinhos', dur:14,
+    itens:['🔴 Vencido e 🟡 vencendo — no painel e em cada aba','🔧 Fez a manutenção? Toque em "Feita ✓" — o próximo prazo é recalculado','🚫 Dia de rodízio em SP? O app avisa de manhã'],
+    caption:'Nunca mais perca troca de óleo, IPVA, multa ou CNH vencida.',
+    fala:'A partir daí, os avisos chegam sozinhos: manutenção vencendo, IPVA, licenciamento, multa perto do vencimento, CNH do motorista e até o rodízio de São Paulo. Quando fizer uma manutenção, toque em "Feita" e o próximo prazo é recalculado na hora.' },
+  { ico:'👤', titulo:'Condutores, multas e vistorias', dur:14,
+    itens:['👤 Cadastre os condutores — aviso 30 dias antes da CNH vencer','🚨 Vincule cada multa ao responsável e acompanhe os pontos','✅ Checklist de vistoria com 13 itens antes de viagens'],
+    caption:'Ideal para quem tem mais de um motorista na equipe.',
+    fala:'Se você tem motoristas na equipe, cadastre os condutores: o app avisa trinta dias antes da CNH vencer, acompanha os pontos de cada um, e permite vincular cada multa ao responsável. Use também o checklist de vistoria com treze itens antes de cada viagem.' },
+  { ico:'📈', titulo:'Relatórios que valem dinheiro', dur:14,
+    itens:['💰 Custo total por veículo: combustível + manutenção + seguro + multas','📐 Custo por km rodado — compare os veículos','📤 Exporte para Excel ou imprima em PDF com 1 clique'],
+    caption:'Chega de decidir no achismo: os números ficam na palma da mão.',
+    fala:'E na aba relatórios está o ouro: o custo total de cada veículo, somando combustível, manutenção, seguro e multas, e o custo por quilômetro rodado. Dá para exportar para o Excel ou imprimir em PDF com um clique.' },
+  { ico:'💾', titulo:'Último passo — faça backup', dur:12,
+    itens:['⚙️ Ajustes → "Exportar backup" gera um arquivo com tudo','📅 Recomendado: 1 vez por mês','🔒 Seus dados nunca saem do seu aparelho'],
+    caption:'Guarde o arquivo no Google Drive, e-mail ou pen drive.',
+    fala:'Último passo, e importante: uma vez por mês, vá em Ajustes e toque em "Exportar backup". Guarde o arquivo no seu Google Drive ou e-mail. Seus dados nunca saem do seu aparelho, então o backup é a sua garantia.' },
+  { ico:'🚀', titulo:'Pronto para rodar!', dur:11,
+    itens:['🎬 Explore a demonstração com dados de exemplo','💬 Dúvidas? Chame a gente no WhatsApp','🛞 RodaBoa — sua frota em dia, seus custos sob controle'],
+    caption:'Volte ao site para ver a demonstração e falar com a gente.',
+    fala:'Pronto! Agora é só usar. Explore a demonstração com dados de exemplo no nosso site, e qualquer dúvida, chame a gente no WhatsApp. Roda Boa: sua frota em dia, seus custos sob controle.' }
+];
+
+let idx = 0, tocando = false, som = true, timer = null, tInicio = 0, tPausado = 0;
+
+function iniciar(){
+  document.getElementById('overlay').style.display = 'none';
+  tocando = true;
+  mostrar(0);
+}
+function mostrar(i){
+  idx = Math.max(0, Math.min(SLIDES.length-1, i));
+  const s = SLIDES[idx];
+  clearTimeout(timer);
+  speechSynthesis.cancel();
+  document.getElementById('num').textContent = (idx+1)+' / '+SLIDES.length;
+  document.getElementById('ico').textContent = s.ico;
+  document.getElementById('titulo').textContent = s.titulo;
+  const ul = document.getElementById('itens');
+  ul.innerHTML = s.itens.map(t=>'<li>'+t+'</li>').join('');
+  const cap = document.getElementById('caption');
+  cap.style.display = 'block'; cap.textContent = s.caption;
+  document.getElementById('prog').style.width = ((idx)/(SLIDES.length)*100)+'%';
+  document.getElementById('passoInfo').textContent = 'passo '+(idx+1);
+  if(tocando){
+    document.getElementById('prog').style.width = ((idx+1)/(SLIDES.length)*100)+'%';
+    if(som && 'speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(s.fala);
+      u.lang = 'pt-BR'; u.rate = 1.02;
+      const voz = speechSynthesis.getVoices().find(v=>v.lang && v.lang.startsWith('pt'));
+      if(voz) u.voice = voz;
+      u.onend = ()=>{ if(tocando) timer = setTimeout(proximoAuto, 700); };
+      speechSynthesis.speak(u);
+      // fallback caso a narração falhe silenciosamente
+      timer = setTimeout(()=>{ if(tocando && !speechSynthesis.speaking) proximoAuto(); }, (s.dur+6)*1000);
+    } else {
+      timer = setTimeout(proximoAuto, s.dur*1000);
+    }
+  }
+}
+function proximoAuto(){
+  if(idx < SLIDES.length-1) mostrar(idx+1);
+  else { tocando=false; document.getElementById('btnPlay').textContent='↻ Rever'; }
+}
+function proximo(){ if(idx<SLIDES.length-1){ mostrar(idx+1);} }
+function anterior(){ if(idx>0){ mostrar(idx-1);} }
+function togglePlay(){
+  if(idx===SLIDES.length-1 && !tocando){ tocando=true; document.getElementById('btnPlay').textContent='⏸ Pausar'; mostrar(0); return; }
+  tocando = !tocando;
+  document.getElementById('btnPlay').textContent = tocando? '⏸ Pausar':'▶ Continuar';
+  if(tocando) mostrar(idx);
+  else { clearTimeout(timer); speechSynthesis.cancel(); }
+}
+function toggleSom(){
+  som = !som;
+  document.getElementById('btnSom').textContent = som? '🔊':'🔇';
+  if(!som) speechSynthesis.cancel();
+  if(tocando) mostrar(idx);
+}
+function pular(ev){
+  const r = ev.currentTarget.getBoundingClientRect();
+  const frac = (ev.clientX - r.left)/r.width;
+  mostrar(Math.floor(frac*SLIDES.length));
+}
+if('speechSynthesis' in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
